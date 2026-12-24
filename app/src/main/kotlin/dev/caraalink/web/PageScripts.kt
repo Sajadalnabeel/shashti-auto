@@ -1,0 +1,38 @@
+package dev.caraalink.web
+
+import org.json.JSONObject
+
+/** JavaScript run in the open page, on behalf of the car keyboard and the music buttons. */
+object PageScripts {
+    private const val FIELD = "var e=document.activeElement;while(e&&e.shadowRoot&&e.shadowRoot.activeElement)e=e.shadowRoot.activeElement;"
+    private const val MEDIA = "var m=[].slice.call(document.querySelectorAll('video,audio'));var v=m.filter(function(x){return !x.paused})[0]||m[0];"
+
+    /** 0: no text field has the focus, 1: one has, 2: a password field has. */
+    const val EDITING = "(function(){${FIELD}return e&&(e.isContentEditable||e.tagName=='TEXTAREA'||" +
+        "(e.tagName=='INPUT'&&!/^(button|checkbox|radio|submit|reset|image|range|file|color)\$/.test(e.type)))?(e.type=='password'?2:1):0})()"
+
+    const val REVEAL = "(function(){${FIELD}if(e&&e.scrollIntoView)e.scrollIntoView({block:'center'})})()"
+
+    /** execCommand keeps the caret and the page's own listeners working; the rest covers fields that refuse it. */
+    fun insert(text: String) = "(function(t){${FIELD}if(!e)return;var b=e.value;if(document.execCommand('insertText',false,t)&&(b===undefined||e.value!==b))return;" +
+        SET_VALUE + "set(b+t)})(${JSONObject.quote(text)})"
+
+    const val BACKSPACE_SETTER = "var set=function(n){var p=e.tagName=='TEXTAREA'?HTMLTextAreaElement:HTMLInputElement;" +
+        "Object.getOwnPropertyDescriptor(p.prototype,'value').set.call(e,n);e.dispatchEvent(new Event('input',{bubbles:true}))};"
+    private const val SET_VALUE = "if(b===undefined)return;$BACKSPACE_SETTER"
+
+    const val BACKSPACE = "(function(){${FIELD}if(!e)return;var b=e.value;document.execCommand('delete');if(b&&e.value===b){${BACKSPACE_SETTER}set(b.slice(0,-1))}})()"
+
+    /** Everything typed since the last update, as one step: the page redoes its suggestions once, not per letter. */
+    fun edit(deletes: Int, text: String) = BACKSPACE.plus(";").repeat(deletes) + if (text.isEmpty()) "" else insert(text)
+
+    /** Enter as the page sees it; if the page doesn't take the key, submit its form. */
+    const val ENTER = "(function(){${FIELD}if(!e)return;var o={key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true};" +
+        "var go=e.dispatchEvent(new KeyboardEvent('keydown',o));e.dispatchEvent(new KeyboardEvent('keyup',o));" +
+        "if(go&&e.form){if(e.form.requestSubmit)e.form.requestSubmit();else e.form.submit()}})()"
+
+    const val PLAY_PAUSE = "(function(){${MEDIA}if(v){if(v.paused)v.play();else v.pause()}})()"
+
+    /** Ends the current track, so the site moves on to its next one. */
+    const val NEXT = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"
+}

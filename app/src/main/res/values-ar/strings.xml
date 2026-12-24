@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">شاشتي أوتو</string>
+    <string name="car_waiting_title">شغّل Android Auto على هاتفك</string>
+    <string name="car_waiting_body">افتح Android Auto، واضغط ⋮، ثم بدء خادم الوحدة الرئيسية.</string>
+    <string name="car_starting">جارٍ تشغيل Android Auto…</string>
+    <string name="car_not_responding_title">Android Auto لا يستجيب</string>
+    <string name="car_not_responding_body">على هاتفك، افتح شاشتي أوتو واضغط «افتح Android Auto».</string>
+    <string name="car_closed_title">تم إغلاق Android Auto</string>
+    <string name="car_open_aa">افتح Android Auto</string>
+    <string name="notif_needs_tap_title">Android Auto يحتاج لضغطة منك</string>
+    <string name="notif_needs_tap_text">سيارتك متصلة. اضغط هنا، ثم ⋮ ← بدء خادم الوحدة الرئيسية.</string>
+    <string name="notif_not_responding_title">Android Auto لا يستجيب</string>
+    <string name="notif_not_responding_text">اضغط هنا، ثم ⋮ ← إيقاف خادم الوحدة الرئيسية، ثم بدء خادم الوحدة الرئيسية.</string>
+    <string name="notif_open_aa">افتح Android Auto</string>
+    <string name="home_ready_title">جاهز للقيادة</string>
+    <string name="home_ready_body">وصّل الكابل بالسيارة، أو اتصل لاسلكيًا.</string>
+    <string name="home_connect_wireless">الاتصال بدون كابل</string>
+    <string name="home_searching_body">جارٍ البحث عن سيارتك… اترك شاشة السيارة تعمل.</string>
+    <string name="home_use_another_car">استخدام سيارة أخرى</string>
+    <string name="home_connecting_title">جارٍ الاتصال…</string>
+    <string name="home_connecting_body">سيظهر Android Auto على شاشة سيارتك.</string>
+    <string name="home_not_found_title">لم نعثر على سيارتك</string>
+    <string name="home_failed_title">تعذّر الاتصال بـ %1$s</string>
+    <string name="home_not_found_body">تأكد أن شاشة السيارة تعمل وتعرض صفحة ربط الهاتف، وأن هاتفك قريب منها.</string>
+    <string name="home_try_again">حاول مرة أخرى</string>
+    <string name="home_choose_car">اختيار سيارة أخرى</string>
+    <string name="home_found_nearby">تم العثور على %1$s بالقرب منك</string>
+    <string name="home_wifi_off_title">شغّل الواي فاي</string>
+    <string name="home_wifi_off_body">يحتاج شاشتي أوتو إلى تشغيل الواي فاي للوصول إلى سيارتك. لا داعي للاتصال بأي شبكة.</string>
+    <string name="home_wifi_settings">إعدادات الواي فاي</string>
+    <string name="home_disconnect">قطع الاتصال</string>
+    <string name="home_send_logs">إرسال السجلات</string>
+    <string name="home_needs_tap_title">شغّل Android Auto</string>
+    <string name="home_needs_tap_body">اضغط الزر في الأسفل، ثم ⋮ واختر:</string>
+    <string name="home_not_responding_body">اضغط الزر في الأسفل، ثم ⋮ وأوقف الخادم، ثم ابدأه من جديد.</string>
+    <string name="home_connected_title">متصل</string>
+    <string name="home_connected_body">Android Auto يعمل الآن على شاشة سيارتك.</string>
+    <string name="row_server">خادم Android Auto</string>
+    <string name="row_car">السيارة</string>
+    <string name="state_running">يعمل</string>
+    <string name="state_off">متوقف</string>
+    <string name="state_not_connected">غير متصلة</string>
+    <string name="state_connected">متصلة</string>
+    <string name="open_aa">افتح Android Auto</string>
+    <string name="settings">الإعدادات</string>
+    <string name="help">الدليل والمساعدة</string>
+    <string name="setup_title">هيا نبدأ الإعداد</string>
+    <string name="setup_subtitle">مرة واحدة فقط، حوالي دقيقتين.</string>
+    <string name="setup_perm_title">اسمح بالإشعارات والموقع والميكروفون</string>
+    <string name="setup_perm_body">الإشعارات تخبرك عندما يحتاج Android Auto لضغطة. الموقع لتفعيل الوضع الليلي. الميكروفون للأوامر الصوتية.</string>
+    <string name="setup_perm_button">السماح</string>
+    <string name="setup_dev_title">فعّل وضع المطوّر في Android Auto</string>
+    <string name="setup_dev_body">في إعدادات Android Auto، اضغط على Version (الإصدار) 10 مرات.</string>
+    <string name="setup_dev_done">تم</string>
+    <string name="setup_server_title">شغّل خادم Android Auto</string>
+    <string name="setup_server_body">اضغط ⋮، ثم بدء خادم الوحدة الرئيسية.</string>
+    <string name="setup_car_title">اتصل بسيارتك</string>
+    <string name="setup_car_body">وصّل الكابل، ثم اختر شاشتي أوتو و«دائمًا». أو اتصل بدون كابل.</string>
+    <string name="nearby_title">السيارات القريبة</string>
+    <string name="nearby_looking">جارٍ البحث عن سيارتك…</string>
+    <string name="nearby_tap">اضغط للاتصال</string>
+    <string name="nearby_your_car">سيارتك</string>
+    <string name="nearby_hint">لا تظهر؟ تأكد أن شاشة السيارة تعمل وتعرض صفحة ربط الهاتف.</string>
+    <string name="nearby_permission_title">السماح بالأجهزة القريبة</string>
+    <string name="nearby_permission_body">يحتاج شاشتي أوتو إلى إذن الأجهزة القريبة للعثور على سيارتك.</string>
+    <string name="settings_wireless_car">السيارة اللاسلكية</string>
+    <string name="settings_forget">إزالة</string>
+    <string name="settings_about">حول التطبيق</string>
+    <string name="settings_advanced">إعدادات متقدمة</string>
+    <string name="help_blank_q">شاشة السيارة لا تعرض شيئًا</string>
+    <string name="help_blank_a">تأكد من كابل USB، ثم تأكد أن خادم Android Auto يعمل: افتح Android Auto، واضغط ⋮، ثم بدء خادم الوحدة الرئيسية.</string>
+    <string name="help_tap_q">Android Auto يحتاج لضغطة</string>
+    <string name="help_tap_a">يتوقف خادم Android Auto عند إعادة تشغيل الهاتف. اضغط على الإشعار، ثم ⋮ ← بدء خادم الوحدة الرئيسية.</string>
+    <string name="help_ask_q">الهاتف يسألني أي تطبيق أفتح</string>
+    <string name="help_ask_a">اختر شاشتي أوتو ثم «دائمًا». لن يسألك مرة أخرى.</string>
+    <string name="help_setup_again">إعادة الإعداد</string>
+    <string name="made_by">تم صنعه بواسطة سجاد النبيل</string>
+    <string name="fgs_channel">الاتصال بالسيارة</string>
+    <string name="fgs_connecting">جارٍ الاتصال بسيارتك…</string>
+    <string name="fgs_connected">متصل بسيارتك</string>
+    <string name="fgs_problem">مشكلة في الاتصال، جارٍ إعادة المحاولة…</string>
+    <string name="fgs_stop">إيقاف</string>
+    <string name="fgs_connected_wireless">متصل لاسلكيًا بـ %1$s</string>
+    <string name="fgs_reconnecting_wireless">جارٍ إعادة الاتصال بـ %1$s…</string>
+    <string name="wireless_open_to_reconnect">افتح شاشتي أوتو لإعادة الاتصال بـ %1$s</string>
+    <string name="ring_ready">جاهز</string>
+    <string name="ring_searching">جارٍ البحث</string>
+    <string name="ring_connecting">جارٍ الاتصال</string>
+    <string name="ring_connected">متصل</string>
+    <string name="ring_needs_tap">يحتاج ضغطة</string>
+    <string name="ring_not_responding">معلّق</string>
+    <string name="ring_not_found">لم نجدها</string>
+    <string name="ring_wifi_off">الواي فاي متوقف</string>
+    <string name="tile_server">الخادم</string>
+    <string name="tile_car">السيارة</string>
+    <string name="tile_link">الاتصال</string>
+    <string name="link_wireless_short">لاسلكي</string>
+    <string name="link_cable_short">كابل</string>
+    <string name="settings_battery">إبقاء التطبيق شغالاً</string>
+    <string name="settings_battery_body">اختر البطارية ثم «بلا قيود» حتى لا ينقطع الاتصال بالسيارة</string>
+    <string name="ui_size_title">حجم الواجهة على شاشة السيارة</string>
+    <string name="ui_size_body">الأصغر يعرض محتوى أكثر ويصغّر الكيبورد</string>
+    <string name="ui_small">صغير</string>
+    <string name="ui_medium">متوسط</string>
+    <string name="ui_large">كبير</string>
+    <string name="speed_title">السرعة</string>
+    <string name="speed_body">جرّب «سلس». إذا تقطّعت الصورة ارجع إلى «عادي»</string>
+    <string name="speed_normal">عادي</string>
+    <string name="speed_fast">سلس 60</string>
+    <string name="speed_meter">إظهار عدّاد السرعة على شاشة السيارة</string>
+    <string name="guide_problems">إذا صارت مشكلة</string>
+    <string name="free_title">التطبيق مجاني بالكامل 🤍</string>
+    <string name="free_body">بدون أي مقابل وبدون إعلانات. المطلوب منكم فقط دعوة بالخير لي ولوالديّ.</string>
+    <string name="guide_first_title">أول مرة (مرة واحدة فقط)</string>
+    <string-array name="guide_first">
+        <item>حدّث تطبيق Android Auto على هاتفك.</item>
+        <item>افتح إعدادات Android Auto واضغط على «الإصدار» 10 مرات لتفعيل وضع المطوّر.</item>
+        <item>اضغط ⋮ في الأعلى، ثم «بدء خادم الوحدة الرئيسية».</item>
+        <item>اربط الهاتف بالسيارة عبر البلوتوث، فالصوت والمكالمات تمر من خلاله.</item>
+        <item>على شاشة السيارة، افتح CarbitLink.</item>
+        <item>وصّل كابل بيانات بمنفذ USB الخاص بالبيانات، وغالبًا يكون جهة السائق. بعض المنافذ للشحن فقط.</item>
+        <item>عندما يسألك الهاتف أي تطبيق تفتح، اختر «شاشتي أوتو». إذا كان «دائمًا» غير متاح، فاختر «مرة واحدة فقط».</item>
+    </string-array>
+    <string name="guide_daily_title">كل مرة تركب السيارة</string>
+    <string-array name="guide_daily">
+        <item>افتح CarbitLink على شاشة السيارة.</item>
+        <item>وصّل الكابل واختر «شاشتي أوتو»، وسيفتح Android Auto وحده.</item>
+        <item>إذا أعدت تشغيل الهاتف، افتح Android Auto أولًا واضغط ⋮ ثم «بدء خادم الوحدة الرئيسية».</item>
+    </string-array>
+    <string name="guide_xiaomi_title">هواتف شاومي: منع الانقطاع</string>
+    <string-array name="guide_xiaomi">
+        <item>من الإعدادات هنا، اضغط «إبقاء التطبيق شغالاً».</item>
+        <item>افتح توفير البطارية واختر «بلا قيود».</item>
+        <item>فعّل التشغيل التلقائي.</item>
+        <item>كرر الخطوات نفسها لتطبيق Android Auto.</item>
+    </string-array>
+    <string name="guide_tips_title">الصورة والسرعة</string>
+    <string-array name="guide_tips">
+        <item>تطبيقات كثيرة في قائمة Android Auto؟ من الهاتف: إعدادات Android Auto، ثم «تخصيص مشغّل التطبيقات»، وأزل علامة ما لا تريده.</item>
+        <item>الكيبورد كبير أو الأيقونات مختفية في الأعلى؟ اختر حجم واجهة أصغر من الإعدادات.</item>
+        <item>بطيء؟ جرّب «سلس 60»، وإذا تقطّعت الصورة ارجع إلى «عادي».</item>
+        <item>اضبط كل شيء والسيارة متوقفة، وانتبه للطريق.</item>
+    </string-array>
+    <string name="menu_start_server">بدء خادم الوحدة الرئيسية</string>
+    <string name="menu_stop_server">إيقاف خادم الوحدة الرئيسية</string>
+    <string name="web_title">يوتيوب وتطبيقات أخرى</string>
+    <string name="web_intro">تفتح أيضًا من أيقونة التشغيل في الشريط الجانبي على شاشة السيارة. أثناء القيادة يعمل الصوت فقط.</string>
+    <string name="web_no_car">وصّل السيارة أولًا، ثم افتح هذه الصفحات على شاشتها.</string>
+    <string name="web_field">بحث في يوتيوب أو رابط أو نص</string>
+    <string name="web_search">بحث / فتح</string>
+    <string name="web_type">اكتب بالسيارة</string>
+    <string name="web_type_hint">لتعبئة خانة في الصفحة: المسها على شاشة السيارة، واكتب هنا، ثم اضغط «اكتب بالسيارة».</string>
+    <string name="web_return">الرجوع إلى Android Auto</string>
+    <string name="web_back">رجوع</string>
+    <string name="web_moving">الصوت مستمر. الصورة مخفية أثناء حركة السيارة</string>
+    <string name="web_needs_gps">الصوت مستمر. لرؤية الصورة والسيارة متوقفة، فعّل الموقع الدقيق في الهاتف</string>
+    <string name="about_licenses">التراخيص</string>
+    <string name="sharp_title">وضوح الصورة</string>
+    <string name="sharp_1080">واضح 1080</string>
+    <string name="sharp_720">أخف 720</string>
+    <string name="direct_title">عرض مباشر (لمس أسرع)</string>
+    <string name="direct_body">أطفئه إذا بقيت شاشة السيارة سوداء</string>
+    <string name="start_apps">البدء بقائمة التطبيقات بدل الخرائط</string>
+    <string name="car_name">اسم السيارة</string>
+    <string name="car_name_default">سيارتي</string>
+    <string name="panel_map">إظهار الخريطة</string>
+    <string name="language_title">اللغة</string>
+    <string name="kurdish_keyboard">كيبورد كردي على شاشة السيارة</string>
+    <string name="unofficial">تطبيق غير رسمي، ولا علاقة له بـ Google أو CarbitLink أو أي شركة سيارات.</string>
+</resources>

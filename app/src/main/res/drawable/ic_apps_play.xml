@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White disc in a grey ring, like the icons in Android Auto's side bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp" android:height="60dp" android:viewportWidth="60" android:viewportHeight="60">
+    <path android:fillColor="#FF5F6064" android:pathData="M30,0a30,30 0,1 0,0.01 0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,3.5a26.5,26.5 0,1 0,0.01 0z" />
+    <path android:fillColor="#FFE53935" android:pathData="M19,19h22a6,6 0,0 1,6 6v10a6,6 0,0 1,-6 6h-22a6,6 0,0 1,-6 -6v-10a6,6 0,0 1,6 -6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M26.5,24v12l10,-6z" />
+</vector>

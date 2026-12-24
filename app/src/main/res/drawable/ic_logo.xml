@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An arrow driving out of a wide car screen, in the app's own blues. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="76dp" android:height="76dp" android:viewportWidth="76" android:viewportHeight="76">
+    <group android:scaleX="1" android:scaleY="1" android:translateX="-16" android:translateY="-16">
+        <path android:pathData="M40,74h-8a8,8 0,0 1,-8 -8v-24a8,8 0,0 1,8 -8h6M68,74h8a8,8 0,0 0,8 -8v-24a8,8 0,0 0,-8 -8h-6" android:strokeColor="#FFFFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M54,29L40,64L54,57z" android:fillColor="#FF7CB8FF" android:strokeColor="#FF7CB8FF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M54,29L68,64L54,57z" android:fillColor="#FF2563EB" android:strokeColor="#FF2563EB" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

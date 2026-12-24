@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Central Kurdish (Sorani) -->
+<resources>
+    <string name="app_name">شاشتی ئۆتۆ</string>
+    <string name="car_waiting_title">Android Auto لە مۆبایلەکەت بکەرەوە</string>
+    <string name="car_waiting_body">Android Auto بکەرەوە، پەنجە بنێ بە ⋮، پاشان Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="car_starting">Android Auto دەست پێدەکات…</string>
+    <string name="car_not_responding_title">Android Auto وەڵام ناداتەوە</string>
+    <string name="car_not_responding_body">لە مۆبایلەکەت شاشتی ئۆتۆ بکەرەوە و پەنجە بنێ بە «کردنەوەی Android Auto».</string>
+    <string name="car_closed_title">Android Auto داخراوە</string>
+    <string name="car_open_aa">کردنەوەی Android Auto</string>
+    <string name="menu_start_server">Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="menu_stop_server">Stop head unit server / إيقاف خادم الوحدة الرئيسية</string>
+    <string name="notif_needs_tap_title">Android Auto پێویستی بە پەنجەیەکە</string>
+    <string name="notif_needs_tap_text">ئۆتۆمبێلەکەت بەستراوە. لێرە بدە، پاشان ⋮ ← Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="notif_not_responding_title">Android Auto وەڵام ناداتەوە</string>
+    <string name="notif_not_responding_text">لێرە بدە، پاشان ⋮ و سێرڤەرەکە بوەستێنە و دووبارە دەستی پێ بکەرەوە.</string>
+    <string name="notif_open_aa">کردنەوەی Android Auto</string>
+    <string name="home_ready_title">ئامادەیە</string>
+    <string name="home_ready_body">کێبڵەکە بە ئۆتۆمبێلەکەوە ببەستە، یان بێ کێبڵ ببەستە.</string>
+    <string name="home_connect_wireless">بەستن بە بێ کێبڵ</string>
+    <string name="home_searching_body">بەدوای ئۆتۆمبێلەکەتدا دەگەڕێت… با شاشەی ئۆتۆمبێلەکە کراوە بێت.</string>
+    <string name="home_use_another_car">ئۆتۆمبێلێکی تر</string>
+    <string name="home_connecting_title">دەبەسترێت…</string>
+    <string name="home_connecting_body">Android Auto لەسەر شاشەی ئۆتۆمبێلەکەت دەردەکەوێت.</string>
+    <string name="home_not_found_title">ئۆتۆمبێلەکەت نەدۆزرایەوە</string>
+    <string name="home_failed_title">نەتوانرا بە %1$s ببەسترێت</string>
+    <string name="home_not_found_body">دڵنیا بە شاشەی ئۆتۆمبێلەکە کراوەیە و پەڕەی بەستنی مۆبایل نیشان دەدات، و مۆبایلەکەت نزیکە.</string>
+    <string name="home_try_again">دووبارە هەوڵ بدەرەوە</string>
+    <string name="home_choose_car">هەڵبژاردنی ئۆتۆمبێلێکی تر</string>
+    <string name="home_found_nearby">%1$s لە نزیکت دۆزرایەوە</string>
+    <string name="home_wifi_off_title">وای فای بکەرەوە</string>
+    <string name="home_wifi_off_body">شاشتی ئۆتۆ پێویستی بە وای فایە بۆ گەیشتن بە ئۆتۆمبێلەکەت. پێویست ناکات بە هیچ تۆڕێکەوە ببەستیت.</string>
+    <string name="home_wifi_settings">ڕێکخستنەکانی وای فای</string>
+    <string name="home_disconnect">پچڕاندن</string>
+    <string name="home_send_logs">ناردنی تۆمارەکان</string>
+    <string name="home_needs_tap_title">Android Auto بکەرەوە</string>
+    <string name="home_needs_tap_body">پەنجە بنێ بە دوگمەی خوارەوە، پاشان ⋮ و هەڵبژێرە:</string>
+    <string name="home_not_responding_body">پەنجە بنێ بە دوگمەی خوارەوە، پاشان ⋮ و سێرڤەرەکە بوەستێنە و دووبارە دەستی پێ بکەرەوە.</string>
+    <string name="home_connected_title">بەستراوە</string>
+    <string name="home_connected_body">Android Auto ئێستا لەسەر شاشەی ئۆتۆمبێلەکەت کار دەکات.</string>
+    <string name="row_server">سێرڤەری Android Auto</string>
+    <string name="row_car">ئۆتۆمبێل</string>
+    <string name="state_running">کار دەکات</string>
+    <string name="state_off">وەستاوە</string>
+    <string name="state_not_connected">نەبەستراوە</string>
+    <string name="state_connected">بەستراوە</string>
+    <string name="open_aa">کردنەوەی Android Auto</string>
+    <string name="settings">ڕێکخستنەکان</string>
+    <string name="help">ڕێبەر و یارمەتی</string>
+    <string name="setup_title">با دەست پێ بکەین</string>
+    <string name="setup_subtitle">تەنها یەک جار، نزیکەی دوو خولەک.</string>
+    <string name="setup_perm_title">ڕێگە بە ئاگادارکردنەوە و شوێن و مایکرۆفۆن بدە</string>
+    <string name="setup_perm_body">ئاگادارکردنەوە پێت دەڵێت کاتێک Android Auto پێویستی بە پەنجەیەکە. شوێن بۆ دۆخی شەوە. مایکرۆفۆن بۆ فەرمانی دەنگییە.</string>
+    <string name="setup_perm_button">ڕێگەپێدان</string>
+    <string name="setup_dev_title">دۆخی گەشەپێدەری Android Auto چالاک بکە</string>
+    <string name="setup_dev_body">لە ڕێکخستنەکانی Android Auto، دە جار پەنجە بنێ بە Version (الإصدار).</string>
+    <string name="setup_dev_done">ئەنجامم دا</string>
+    <string name="setup_server_title">سێرڤەری Android Auto بکەرەوە</string>
+    <string name="setup_server_body">پەنجە بنێ بە ⋮، پاشان Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="setup_car_title">بە ئۆتۆمبێلەکەتەوە ببەستە</string>
+    <string name="setup_car_body">کێبڵەکە ببەستە، پاشان شاشتی ئۆتۆ و «هەمیشە» هەڵبژێرە. یان بێ کێبڵ ببەستە.</string>
+    <string name="nearby_title">ئۆتۆمبێلە نزیکەکان</string>
+    <string name="nearby_looking">بەدوای ئۆتۆمبێلەکەتدا دەگەڕێت…</string>
+    <string name="nearby_tap">پەنجە بنێ بۆ بەستن</string>
+    <string name="nearby_your_car">ئۆتۆمبێلەکەت</string>
+    <string name="nearby_hint">لە لیستەکەدا نییە؟ دڵنیا بە شاشەی ئۆتۆمبێلەکە کراوەیە و پەڕەی بەستنی مۆبایل نیشان دەدات.</string>
+    <string name="nearby_permission_title">ڕێگە بە ئامێرە نزیکەکان بدە</string>
+    <string name="nearby_permission_body">شاشتی ئۆتۆ پێویستی بە ڕێگەپێدانی ئامێرە نزیکەکانە بۆ دۆزینەوەی ئۆتۆمبێلەکەت.</string>
+    <string name="settings_wireless_car">ئۆتۆمبێلی بێ کێبڵ</string>
+    <string name="settings_forget">لەبیرکردن</string>
+    <string name="settings_about">دەربارە</string>
+    <string name="settings_advanced">ڕێکخستنی پێشکەوتوو</string>
+    <string name="help_blank_q">شاشەی ئۆتۆمبێلەکە هیچ نیشان نادات</string>
+    <string name="help_blank_a">کێبڵی USB بپشکنە، پاشان دڵنیا بە سێرڤەری Android Auto کار دەکات: Android Auto بکەرەوە، ⋮، پاشان Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="help_tap_q">Android Auto پێویستی بە پەنجەیەکە</string>
+    <string name="help_tap_a">کاتێک مۆبایلەکە دادەخەیت و دەیکەیتەوە، سێرڤەرەکە دەوەستێت. پەنجە بنێ بە ئاگادارکردنەوەکە، پاشان ⋮ ← Start head unit server / بدء خادم الوحدة الرئيسية</string>
+    <string name="help_ask_q">مۆبایلەکەم دەپرسێت کام ئەپ بکاتەوە</string>
+    <string name="help_ask_a">شاشتی ئۆتۆ هەڵبژێرە، پاشان «هەمیشە». جارێکی تر ناپرسێت.</string>
+    <string name="help_setup_again">دووبارە ڕێکخستن</string>
+    <string name="made_by">دروستکراوە لەلایەن سەجاد ئەلنەبیل</string>
+    <string name="fgs_channel">بەستن بە ئۆتۆمبێل</string>
+    <string name="fgs_connecting">بە ئۆتۆمبێلەکەتەوە دەبەسترێت…</string>
+    <string name="fgs_connected">بە ئۆتۆمبێلەکەتەوە بەستراوە</string>
+    <string name="fgs_problem">کێشە لە بەستندا هەیە، دووبارە هەوڵ دەدرێت…</string>
+    <string name="fgs_stop">وەستاندن</string>
+    <string name="fgs_connected_wireless">بێ کێبڵ بە %1$s بەستراوە</string>
+    <string name="fgs_reconnecting_wireless">دووبارە بە %1$s دەبەسترێتەوە…</string>
+    <string name="wireless_open_to_reconnect">شاشتی ئۆتۆ بکەرەوە بۆ بەستنەوە بە %1$s</string>
+    <string name="ring_ready">ئامادە</string>
+    <string name="ring_searching">گەڕان</string>
+    <string name="ring_connecting">دەبەسترێت</string>
+    <string name="ring_connected">بەستراوە</string>
+    <string name="ring_needs_tap">پەنجەیەکی دەوێت</string>
+    <string name="ring_not_responding">گیری خواردووە</string>
+    <string name="ring_not_found">نەدۆزرایەوە</string>
+    <string name="ring_wifi_off">وای فای داخراوە</string>
+    <string name="tile_server">سێرڤەر</string>
+    <string name="tile_car">ئۆتۆمبێل</string>
+    <string name="tile_link">بەستن</string>
+    <string name="link_wireless_short">بێ کێبڵ</string>
+    <string name="link_cable_short">کێبڵ</string>
+    <string name="settings_battery">با ئەپەکە لە پشتەوە کار بکات</string>
+    <string name="settings_battery_body">باتری بکە بە «بێ سنوور» بۆ ئەوەی بەستنەکە نەپچڕێت</string>
+    <string name="ui_size_title">قەبارەی ڕووکار لەسەر شاشەی ئۆتۆمبێل</string>
+    <string name="ui_size_body">بچووکتر شتی زیاتر نیشان دەدات و کیبۆردەکە بچووک دەکاتەوە</string>
+    <string name="ui_small">بچووک</string>
+    <string name="ui_medium">مامناوەند</string>
+    <string name="ui_large">گەورە</string>
+    <string name="speed_title">خێرایی</string>
+    <string name="speed_body">«نەرم» تاقی بکەرەوە. ئەگەر وێنەکە پچڕپچڕ بوو بگەڕێوە بۆ «ئاسایی»</string>
+    <string name="speed_normal">ئاسایی</string>
+    <string name="speed_fast">نەرم 60</string>
+    <string name="speed_meter">نیشاندانی پێوەری خێرایی لەسەر شاشەکە</string>
+    <string name="guide_problems">ئەگەر کێشەیەک ڕوویدا</string>
+    <string name="free_title">ئەپەکە بە تەواوی بێ بەرامبەرە 🤍</string>
+    <string name="free_body">بێ پارە و بێ ڕیکلام. تەنها داوای دوعایەکی خێر دەکەم بۆ خۆم و دایک و باوکم.</string>
+    <string name="guide_first_title">یەکەم جار (تەنها یەک جار)</string>
+    <string name="guide_daily_title">هەموو جارێک</string>
+    <string name="guide_xiaomi_title">مۆبایلی شاومی: ڕێگری لە پچڕان</string>
+    <string name="guide_tips_title">وێنە و خێرایی</string>
+    <string name="web_title">یوتیوب و زیاتر</string>
+    <string name="web_intro">هەروەها لە ئایکۆنی لێدان لە لای شاشەی ئۆتۆمبێلەکە دەکرێتەوە. لە کاتی لێخوڕیندا تەنها دەنگ کار دەکات.</string>
+    <string name="web_no_car">سەرەتا ئۆتۆمبێلەکە ببەستە، پاشان ئەم پەڕانە لەسەر شاشەکەی بکەرەوە.</string>
+    <string name="web_field">گەڕان لە یوتیوب، بەستەر، یان نووسین</string>
+    <string name="web_search">گەڕان / کردنەوە</string>
+    <string name="web_type">لەسەر شاشەکە بنووسە</string>
+    <string name="web_type_hint">بۆ پڕکردنەوەی خانەیەک: لەسەر شاشەی ئۆتۆمبێلەکە پەنجەی پێدا بنێ، لێرە بنووسە، پاشان «لەسەر شاشەکە بنووسە».</string>
+    <string name="web_return">گەڕانەوە بۆ Android Auto</string>
+    <string name="web_back">گەڕانەوە</string>
+    <string name="web_moving">دەنگ بەردەوامە. وێنەکە لە کاتی جووڵەی ئۆتۆمبێلدا شاراوەیە</string>
+    <string name="web_needs_gps">دەنگ بەردەوامە. بۆ بینینی وێنەکە لە کاتی وەستاندا، شوێنی وردی مۆبایلەکە چالاک بکە</string>
+    <string name="about_licenses">مۆڵەتەکان</string>
+    <string name="sharp_title">ڕوونی وێنە</string>
+    <string name="sharp_1080">ڕوون 1080</string>
+    <string name="sharp_720">سووکتر 720</string>
+    <string name="direct_title">پیشاندانی ڕاستەوخۆ (دەستلێدانی خێراتر)</string>
+    <string name="direct_body">ئەگەر شاشەکە ڕەش مایەوە بیکوژێنەوە</string>
+    <string name="start_apps">بە لیستی ئەپەکان دەست پێ بکات نەک نەخشە</string>
+    <string name="car_name">ناوی ئۆتۆمبێل</string>
+    <string name="car_name_default">ئۆتۆمبێلەکەم</string>
+    <string name="panel_map">نیشاندانی نەخشە</string>
+    <string name="language_title">زمان</string>
+    <string name="kurdish_keyboard">کیبۆردی کوردی لەسەر شاشەی ئۆتۆمبێل</string>
+    <string name="unofficial">ئەپێکی نافەرمییە و هیچ پەیوەندییەکی بە Google یان CarbitLink یان کۆمپانیای ئۆتۆمبێلەکانەوە نییە.</string>
+    <string-array name="guide_first">
+        <item>Android Auto لە مۆبایلەکەت نوێ بکەرەوە.</item>
+        <item>ڕێکخستنەکانی Android Auto بکەرەوە و دە جار پەنجە بنێ بە Version (الإصدار) بۆ چالاککردنی دۆخی گەشەپێدەر.</item>
+        <item>پەنجە بنێ بە ⋮ لە سەرەوە، پاشان Start head unit server / بدء خادم الوحدة الرئيسية</item>
+        <item>مۆبایلەکە بە بلوتوس بە ئۆتۆمبێلەکەوە ببەستە، چونکە دەنگ و پەیوەندی لەوێوە دەڕوات.</item>
+        <item>لەسەر شاشەی ئۆتۆمبێلەکە CarbitLink بکەرەوە.</item>
+        <item>کێبڵێکی داتا بە پۆرتی USB ی داتا وە ببەستە، زۆرجار لای شۆفێرە. هەندێک پۆرت تەنها بۆ شەحنن.</item>
+        <item>کاتێک مۆبایلەکە دەپرسێت، شاشتی ئۆتۆ هەڵبژێرە. ئەگەر «هەمیشە» کار نەکات، «تەنها یەک جار» هەڵبژێرە.</item>
+    </string-array>
+    <string-array name="guide_daily">
+        <item>لەسەر شاشەی ئۆتۆمبێلەکە CarbitLink بکەرەوە.</item>
+        <item>کێبڵەکە ببەستە و شاشتی ئۆتۆ هەڵبژێرە. Android Auto خۆی دەکرێتەوە.</item>
+        <item>ئەگەر مۆبایلەکەت داخستبوو و کردبووتەوە، سەرەتا لە Android Auto پەنجە بنێ بە ⋮ و Start head unit server / بدء خادم الوحدة الرئيسية</item>
+    </string-array>
+    <string-array name="guide_xiaomi">
+        <item>لە ڕێکخستنەکانی ئێرە، پەنجە بنێ بە «با ئەپەکە لە پشتەوە کار بکات».</item>
+        <item>بەشی باتری بکەرەوە و «بێ سنوور» هەڵبژێرە.</item>
+        <item>Autostart چالاک بکە.</item>
+        <item>هەمان شت بۆ Android Auto بکە.</item>
+    </string-array>
+    <string-array name="guide_tips">
+        <item>ئەپی زۆر لە لیستی Android Auto دایە؟ لە مۆبایلەکە: ڕێکخستنەکانی Android Auto، پاشان Customize launcher (تخصيص مشغّل التطبيقات)، و ئەوانەی ناتەوێت لایان ببە.</item>
+        <item>کیبۆردەکە گەورەیە یان ئایکۆنەکانی سەرەوە دیار نین؟ لە ڕێکخستنەکان قەبارەیەکی بچووکتر هەڵبژێرە.</item>
+        <item>خاوە؟ «نەرم 60» تاقی بکەرەوە، ئەگەر پچڕپچڕ بوو بگەڕێوە بۆ «ئاسایی».</item>
+        <item>هەموو شتێک لە کاتی وەستاندا ڕێک بخە، و ئاگات لە ڕێگا بێت.</item>
+    </string-array>
+</resources>
