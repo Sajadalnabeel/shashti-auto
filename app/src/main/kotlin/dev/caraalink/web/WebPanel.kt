@@ -72,9 +72,20 @@ class WebPanel(
     }
 
     private val watch = SongWatch()
+    private val wheelNote = android.widget.TextView(context).apply {
+        textSize = 19f
+        setTextColor(Color.WHITE)
+        setPadding(dp(18), dp(8), dp(18), dp(8))
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#2563EB")); cornerRadius = dp(20).toFloat() }
+        visibility = View.GONE
+    }
+    private val hideWheel = Runnable { wheelNote.visibility = View.GONE }
     private val wheel = object : WheelControls.Player {
         override fun play() = this@WebPanel.play()
         override fun pause() = this@WebPanel.pause()
+        override fun toggle() = togglePlay()
+        override val hasSong get() = watch.playing || WebHistory.videoId(web.url) != null
+        override fun onWheel(keyCode: Int) = showWheel(keyCode)
         override fun next() = playNext()
         override fun previous() = playPrevious()
     }
@@ -158,7 +169,7 @@ class WebPanel(
         cover = DriveScreen(
             context,
             onPrevious = ::playPrevious,
-            onPlayPause = { if (watch.playing) pause() else play() },
+            onPlayPause = ::togglePlay,
             onNext = ::playNext,
             onVoice = {
                 pause()
@@ -177,6 +188,7 @@ class WebPanel(
             addView(keyboard)
         }, fill())
         addView(cover, fill())
+        addView(wheelNote, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
         applyGuard()
     }
 
@@ -328,7 +340,6 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
-        if (covered != was && isShowing) WheelControls.claimSoon("picture ${if (covered) "hidden" else "showing"}")
         if (covered && !was) { setKeyboard(false); showSong(); followSong() }
         if (!covered && was) voice.stop()
     }
@@ -349,19 +360,45 @@ class WebPanel(
         }
     }
 
-    private fun followSong() = web.evaluateJavascript(PageScripts.STATE) { answer ->
+    private fun followSong() = web.evaluateJavascript(PageScripts.STATE_AND_TIME) { answer ->
         if (!isShowing) return@evaluateJavascript
-        val state = answer?.trim('"').orEmpty()
+        val parts = answer?.trim('"').orEmpty().split('|')
+        val state = parts[0]
         val over = watch.onState(state)
         if (state == "playing") playOrder++
         cover.setPlaying(watch.playing)
-        WheelControls.update(context, watch.playing, pageTitle())
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (watch.playing) playingAt = now
+        // A car may let go of a player that says it stopped, so a song that is only loading still counts as playing.
+        val goingOn = watch.playing || (playingAt > pausedAt + 1000 && now - playingAt < 15_000)
+        WheelControls.update(goingOn, pageTitle(), (parts.getOrNull(1)?.toLongOrNull() ?: 0) * 1000, (parts.getOrNull(2)?.toLongOrNull() ?: 0) * 1000)
         // With the picture showing, YouTube's own autoplay switch decides.
         if (over && cover.visibility == View.VISIBLE && WebHistory.videoId(web.url) != null) playNext()
     }
 
+    private var playingAt = 0L
+    private var pausedAt = 0L
+
+    private fun togglePlay() = if (watch.playing) pause() else play()
+
+    /** Says on the car screen that a wheel button arrived, so it is plain whether the car sends them. */
+    private fun showWheel(keyCode: Int) {
+        val word = when (keyCode) {
+            android.view.KeyEvent.KEYCODE_MEDIA_NEXT -> R.string.car_next
+            android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS -> R.string.car_previous
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY -> R.string.car_play
+            android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> R.string.car_pause
+            else -> if (watch.playing) R.string.car_pause else R.string.car_play
+        }
+        wheelNote.text = Lang.text(context, R.string.car_wheel) + ": " + Lang.text(context, word)
+        wheelNote.visibility = View.VISIBLE
+        wheelNote.removeCallbacks(hideWheel)
+        wheelNote.postDelayed(hideWheel, 2000)
+    }
+
     private fun pause() {
         playOrder++
+        pausedAt = android.os.SystemClock.elapsedRealtime()
         run(PageScripts.PAUSE)
     }
 

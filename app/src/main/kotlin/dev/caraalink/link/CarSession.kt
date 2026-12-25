@@ -483,6 +483,7 @@ class CarSession(
 
     override fun onKey(key: Int) {
         logger.log("car key $key")
+        if (key in dev.caraalink.web.WheelControls.KEYS) android.os.Handler(android.os.Looper.getMainLooper()).post { dev.caraalink.web.WheelControls.press(key, "cable") }
         if (key == MirrorControlChannel.KEY_HOME || key == MirrorControlChannel.KEY_BACK) closeAa()
     }
 

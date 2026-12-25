@@ -38,6 +38,10 @@ object PageScripts {
         "if(y&&y.classList.contains('ad-showing'))return 'paused';" +
         "if((v&&v.ended)||(y&&y.getPlayerState&&y.getPlayerState()===0))return 'ended';return v?'paused':'none'})()"
 
+    /** "[STATE]|second|length"; both 0 when unknown. */
+    const val STATE_AND_TIME = "(function(){${MEDIA}var n=function(x){return isFinite(x)?Math.round(x):0};" +
+        "return $STATE+'|'+(v?n(v.currentTime):0)+'|'+(v?n(v.duration):0)})()"
+
     /** Through YouTube's own player where there is one, so its state follows. */
     const val PAUSE = "(function(){${MEDIA}var y=document.getElementById('movie_player');if(y&&y.pauseVideo)y.pauseVideo();" +
         "m.forEach(function(x){if(!x.paused)x.pause()})})()"

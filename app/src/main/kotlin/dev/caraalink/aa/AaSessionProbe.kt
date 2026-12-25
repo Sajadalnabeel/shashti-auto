@@ -276,6 +276,28 @@ class AaSessionProbe(
         }
     }
 
+    /**
+     * One press of a music button for whatever plays in Android Auto: InputReport{key_event=4{keys=1{keycode=1,
+     * down=2, metastate=3, longpress=4}}}, as AA Bridge sends it.
+     */
+    fun sendKey(keycode: Int) {
+        val channel = activeChannel ?: return
+        runCatching {
+            touchExecutor.execute {
+                for (down in booleanArrayOf(true, false)) {
+                    val key = AaProtobuf.Writer().int(1, keycode).bool(2, down).int(3, 0).bool(4, false).build()
+                    val report = AaProtobuf.Writer()
+                        .varint(1, System.nanoTime() / 1000)
+                        .message(4, AaProtobuf.Writer().message(1, key).build())
+                        .build()
+                    runCatching {
+                        channel.sendChannelSpecific(AaServiceDiscovery.CHANNEL_INPUT_SOURCE, AaFraming.MSG_INPUT_REPORT, report)
+                    }.onFailure { logger.log("sendKey $keycode failed: $it") }
+                }
+            }
+        } // Rejected once stop() ran.
+    }
+
     /** Single-finger convenience overload -- same as `sendTouch(listOf(Triple(x,y,pointerId)), 0, action)`. */
     fun sendTouch(x: Int, y: Int, action: Int, pointerId: Int = 0) {
         sendTouch(listOf(Triple(x, y, pointerId)), 0, action)

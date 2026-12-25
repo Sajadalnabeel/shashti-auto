@@ -301,6 +301,7 @@ object AaServiceDiscovery {
             .build()
 
         val inputSource = AaProtobuf.Writer()
+            .also { for (key in dev.caraalink.web.WheelControls.KEYS) it.int(1, key) } // keycodes_supported (repeated)
             .message(2, touchscreen)                 // touchscreen (repeated)
             .build()
 

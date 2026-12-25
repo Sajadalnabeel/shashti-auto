@@ -196,4 +196,5 @@
     <string name="car_close">Close</string>
     <string name="car_full">Full screen</string>
     <string name="car_keyboard">Keyboard</string>
+    <string name="car_wheel">Steering wheel</string>
 </resources>
