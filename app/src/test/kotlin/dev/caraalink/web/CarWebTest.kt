@@ -6,12 +6,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CarWebTest {
-    @Test fun `video blocks when moving and stays blocked until really stopped`() {
+    private fun ParkGuard.speed(second: Int, speed: Float) = onFix(second * 1000L, 33.0, 44.0, speed)
+
+    @Test fun `video covers when moving and returns once stopped`() {
         val g = ParkGuard()
-        g.onSpeed(0.8f); assertFalse(g.moving)
-        g.onSpeed(4f); assertTrue(g.moving)
-        g.onSpeed(1.5f); assertTrue(g.moving)
-        g.onSpeed(0f); assertFalse(g.moving)
+        g.speed(1, 0.8f); assertFalse(g.moving)
+        g.speed(2, 4f); assertTrue(g.moving)
+        g.speed(3, 1.8f); assertTrue(g.moving)
+        g.speed(4, 0.4f); assertFalse(g.moving)
+    }
+
+    @Test fun `fixes without a speed go by distance`() {
+        val g = ParkGuard()
+        g.speed(1, 12f)
+        g.onFix(2000, 33.0001, 44.0, null); assertTrue(g.moving)   // 11 m in a second
+        g.onFix(3000, 33.0001, 44.0, null); assertFalse(g.moving)
+    }
+
+    @Test fun `losing GPS uncovers a car that had nearly stopped but not one at speed`() {
+        val parked = ParkGuard()
+        parked.speed(1, 8f); parked.speed(2, 2f)
+        parked.onTick(9_000); assertTrue(parked.moving)
+        parked.onTick(13_000); assertFalse(parked.moving)
+        val tunnel = ParkGuard()
+        tunnel.speed(1, 20f)
+        tunnel.onTick(600_000); assertTrue(tunnel.moving)
     }
 
     @Test fun `keys pressed while the page is busy go as one step`() {

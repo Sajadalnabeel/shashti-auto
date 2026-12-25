@@ -53,7 +53,9 @@ class CarWebPresentation(
 
     private val locations = object : LocationListener {
         override fun onLocationChanged(location: Location) {
-            if (location.hasSpeed()) { guard.onSpeed(location.speed); applyGuard() }
+            guard.onFix(location.elapsedRealtimeNanos / 1_000_000, location.latitude, location.longitude,
+                if (location.hasSpeed()) location.speed else null)
+            applyGuard()
         }
         // Not defaulted before Android 11, where a missing one crashes.
         override fun onProviderEnabled(provider: String) = applyGuard()
@@ -141,7 +143,6 @@ class CarWebPresentation(
                 voice.start(if (Lang.current(context) == Lang.ENGLISH) "en-US" else "ar-IQ")
             },
             onOpenAa = onOpenAa,
-            onPlay = { load(it.url); playSoon() },
         )
         root = FrameLayout(context).apply {
             setBackgroundColor(Color.BLACK)
@@ -159,8 +160,17 @@ class CarWebPresentation(
         web.loadUrl(startUrl)
     }
 
+    private val tick = object : Runnable {
+        override fun run() {
+            guard.onTick(android.os.SystemClock.elapsedRealtime())
+            applyGuard()
+            root.postDelayed(this, 1000)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
+        root.postDelayed(tick, 1000)
         if (listening || !hasLocation()) return
         runCatching {
             context.getSystemService(LocationManager::class.java)
@@ -174,6 +184,7 @@ class CarWebPresentation(
         if (listening) context.getSystemService(LocationManager::class.java).removeUpdates(locations)
         listening = false
         fullscreenDone?.onCustomViewHidden()
+        root.removeCallbacks(tick)
         voice.stop()
         // The car is often unplugged seconds later, before the browser would save on its own.
         CookieManager.getInstance().flush()
@@ -300,13 +311,20 @@ class CarWebPresentation(
         if (!covered && was) voice.stop()
     }
 
-    /** Puts the current page on the driving screen. */
+    /** Puts the current page on the driving screen: the song, or things to play when none is open. */
     private fun showSong() {
         val id = WebHistory.videoId(web.url)
         val videos = WebHistory.videos(context)
-        val name = videos.firstOrNull { it.id == id }?.title ?: pageTitle()
         val gps = hasLocation() && context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
-        cover.show(id, name, Lang.text(context, if (gps) R.string.web_moving else R.string.web_needs_gps), videos.filter { it.id != id })
+        val note = Lang.text(context, if (gps) R.string.web_moving else R.string.web_needs_gps)
+        val recent = videos.filter { it.id != id }.map { video -> DriveScreen.Choice(video.title) { load(video.url); playSoon() } }
+        val youTube = android.net.Uri.parse(web.url.orEmpty()).host.orEmpty().endsWith("youtube.com")
+        if (id == null && (youTube || web.url == null)) {
+            val ideas = Lang.wrap(context).resources.getStringArray(R.array.drive_ideas).map { words -> DriveScreen.Choice(words) { playSpoken(words) } }
+            cover.showChoices(Lang.text(context, R.string.drive_choose), note, recent.take(3) + ideas)
+        } else {
+            cover.showSong(id, videos.firstOrNull { it.id == id }?.title ?: pageTitle(), note, recent)
+        }
     }
 
     private fun pageTitle() = web.title.orEmpty().removeSuffix(" - YouTube").trim()

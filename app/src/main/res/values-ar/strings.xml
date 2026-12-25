@@ -175,4 +175,14 @@
     <string name="web_voice_failed">لم أسمعك جيدًا. اضغط 🎤 وحاول مرة أخرى</string>
     <string name="drive_voice">اطلب أغنية بصوتك</string>
     <string name="drive_not_found">لم أجد الأغنية. حاول مرة أخرى</string>
+    <string name="drive_choose">شنو تحب تسمع؟</string>
+    <!-- Searched on YouTube when tapped. -->
+    <string-array name="drive_ideas">
+        <item>كاظم الساهر</item>
+        <item>أغاني عراقية</item>
+        <item>ماجد المهندس</item>
+        <item>فيروز</item>
+        <item>قرآن كريم</item>
+        <item>أغاني أطفال</item>
+    </string-array>
 </resources>

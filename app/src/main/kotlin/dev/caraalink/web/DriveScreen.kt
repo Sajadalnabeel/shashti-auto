@@ -30,8 +30,9 @@ class DriveScreen(
     onNext: () -> Unit,
     onVoice: () -> Unit,
     onOpenAa: () -> Unit,
-    private val onPlay: (WebHistory.Video) -> Unit,
 ) : LinearLayout(context) {
+
+    class Choice(val label: String, val onPick: () -> Unit)
 
     private val art = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
@@ -40,7 +41,8 @@ class DriveScreen(
     }
     private val title = label(27f, Color.WHITE).apply { maxLines = 2 }
     private val note = label(16f, Color.parseColor("#8FA3C0")).apply { maxLines = 2 }
-    private val recent = LinearLayout(context)
+    private val controls = LinearLayout(context)
+    private val choices = LinearLayout(context).apply { orientation = VERTICAL }
     private var artId: String? = null
 
     init {
@@ -57,7 +59,7 @@ class DriveScreen(
                 setPadding(dp(20), 0, dp(20), 0)
                 addView(title)
                 addView(note, wide().apply { topMargin = dp(6) })
-                addView(LinearLayout(context).apply {
+                addView(controls.apply {
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
                     addView(button("⏮", "#1F2C44", onPrevious))
                     addView(button("⏯", "#2563EB", onPlayPause))
@@ -69,20 +71,42 @@ class DriveScreen(
                 }, wide().apply { topMargin = dp(4) })
             }, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 6f))
         }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        addView(recent, wide().apply { topMargin = dp(14) })
+        addView(choices, wide().apply { topMargin = dp(14) })
     }
 
     /** [others] are the songs played before this one, newest first. */
-    fun show(videoId: String?, name: String, message: String, others: List<WebHistory.Video>) {
+    fun showSong(videoId: String?, name: String, message: String, others: List<Choice>) {
         title.text = name
         note.text = message
-        recent.removeAllViews()
-        for (video in others.take(3)) recent.addView(button(video.title, "#111B2E") { onPlay(video) }.apply { textSize = 16f })
+        controls.visibility = View.VISIBLE
+        // Sites without a picture of the song, such as radio, get the whole width for the buttons.
+        art.visibility = if (videoId == null) View.GONE else View.VISIBLE
+        fill(others.take(3), 66)
         if (videoId != artId) {
             artId = videoId
             art.setImageBitmap(null)
             if (videoId != null) loadArt(videoId)
         }
+    }
+
+    /** Nothing is playing yet: big things to tap instead of an empty player. */
+    fun showChoices(question: String, message: String, all: List<Choice>) {
+        title.text = question
+        note.text = message
+        controls.visibility = View.GONE
+        art.visibility = View.GONE
+        fill(all.take(6), 92)
+    }
+
+    private fun fill(all: List<Choice>, height: Int) {
+        choices.removeAllViews()
+        for (three in all.chunked(3)) choices.addView(LinearLayout(context).apply {
+            for (choice in three) addView(button(choice.label, "#16233D", choice.onPick).apply {
+                textSize = if (height > 80) 21f else 16f
+                maxLines = 2
+                layoutParams.height = dp(height)
+            })
+        }, wide())
     }
 
     fun message(text: String) { note.text = text }

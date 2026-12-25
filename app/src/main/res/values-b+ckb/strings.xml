@@ -176,4 +176,14 @@
     <string name="web_voice_failed">باش نەبیسترا. 🎤 دابگرە و دووبارە هەوڵ بدەرەوە</string>
     <string name="drive_voice">بە دەنگ داوای گۆرانی بکە</string>
     <string name="drive_not_found">گۆرانییەکە نەدۆزرایەوە. دووبارە هەوڵ بدەرەوە</string>
+    <string name="drive_choose">حەز دەکەیت گوێ لە چی بگریت؟</string>
+    <!-- Searched on YouTube when tapped. -->
+    <string-array name="drive_ideas">
+        <item>زەکەریا عەبدوڵا</item>
+        <item>گۆرانی کوردی</item>
+        <item>حەسەن زیرەک</item>
+        <item>کاظم الساهر</item>
+        <item>قورئانی پیرۆز</item>
+        <item>گۆرانی منداڵان</item>
+    </string-array>
 </resources>

@@ -178,4 +178,14 @@
     <string name="web_voice_failed">Didn\'t catch that. Tap 🎤 and try again</string>
     <string name="drive_voice">Ask for a song</string>
     <string name="drive_not_found">No song found. Try again</string>
+    <string name="drive_choose">What would you like to hear?</string>
+    <!-- Searched on YouTube when tapped. -->
+    <string-array name="drive_ideas">
+        <item>Kadim Al Sahir</item>
+        <item>Iraqi songs</item>
+        <item>Fairuz</item>
+        <item>Quran</item>
+        <item>Pop hits</item>
+        <item>Kids songs</item>
+    </string-array>
 </resources>
