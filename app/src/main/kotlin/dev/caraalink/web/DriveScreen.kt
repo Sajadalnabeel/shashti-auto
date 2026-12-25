@@ -41,6 +41,7 @@ class DriveScreen(
     }
     private val title = label(27f, Color.WHITE).apply { maxLines = 2 }
     private val note = label(16f, Color.parseColor("#8FA3C0")).apply { maxLines = 2 }
+    private val player = LinearLayout(context)
     private val controls = LinearLayout(context)
     private val choices = LinearLayout(context).apply { orientation = VERTICAL }
     private var artId: String? = null
@@ -51,7 +52,7 @@ class DriveScreen(
         setPadding(dp(24), dp(20), dp(24), dp(16))
         // Swallows touches meant for the page underneath.
         isClickable = true
-        addView(LinearLayout(context).apply {
+        addView(player.apply {
             addView(art, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 4f))
             addView(LinearLayout(context).apply {
                 orientation = VERTICAL
@@ -81,7 +82,8 @@ class DriveScreen(
         controls.visibility = View.VISIBLE
         // Sites without a picture of the song, such as radio, get the whole width for the buttons.
         art.visibility = if (videoId == null) View.GONE else View.VISIBLE
-        fill(others.take(3), 66)
+        share(player, choices)
+        fill(others.take(3), dp(66))
         if (videoId != artId) {
             artId = videoId
             art.setImageBitmap(null)
@@ -95,18 +97,26 @@ class DriveScreen(
         note.text = message
         controls.visibility = View.GONE
         art.visibility = View.GONE
-        fill(all.take(6), 92)
+        share(choices, player)
+        fill(all.take(6), null)
     }
 
-    private fun fill(all: List<Choice>, height: Int) {
+    /** [big] takes the height the other leaves, so nothing is pushed off a short screen. */
+    private fun share(big: View, small: View) {
+        big.layoutParams = (big.layoutParams as LayoutParams).apply { height = 0; weight = 1f }
+        small.layoutParams = (small.layoutParams as LayoutParams).apply { height = ViewGroup.LayoutParams.WRAP_CONTENT; weight = 0f }
+    }
+
+    /** Rows of three; a null [height] shares what there is. */
+    private fun fill(all: List<Choice>, height: Int?) {
         choices.removeAllViews()
         for (three in all.chunked(3)) choices.addView(LinearLayout(context).apply {
             for (choice in three) addView(button(choice.label, "#16233D", choice.onPick).apply {
-                textSize = if (height > 80) 21f else 16f
+                textSize = if (height == null) 21f else 16f
                 maxLines = 2
-                layoutParams.height = dp(height)
+                layoutParams.height = height ?: ViewGroup.LayoutParams.MATCH_PARENT
             })
-        }, wide())
+        }, if (height == null) LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) else wide())
     }
 
     fun message(text: String) { note.text = text }
