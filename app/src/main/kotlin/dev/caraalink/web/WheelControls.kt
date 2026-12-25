@@ -36,8 +36,6 @@ object WheelControls {
         fun previous()
         /** A button arrived; shown on the car screen. */
         fun onWheel(keyCode: Int)
-        /** Something came from the car that this app has no use for yet. */
-        fun onUnknown(name: String)
     }
 
     /** Android Auto drops keys it wasn't told to expect. */
@@ -114,10 +112,6 @@ object WheelControls {
         override fun onStop() = press(KeyEvent.KEYCODE_MEDIA_PAUSE, "call")
         override fun onSkipToNext() = press(KeyEvent.KEYCODE_MEDIA_NEXT, "call")
         override fun onSkipToPrevious() = press(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "call")
-    }
-
-    fun unknown(name: String) {
-        player?.onUnknown(name)
     }
 
     private var lastKey = 0

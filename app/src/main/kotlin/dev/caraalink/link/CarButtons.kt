@@ -5,7 +5,7 @@ import android.view.KeyEvent
 /**
  * Buttons of the car itself, which the head unit sends over the cable while CarbitLink is on its screen: PXC request
  * 0x10350 with {"code", "type"}. The numbers are EasyConn's own (ECBtnCode, ECBtnEventType), as documented by the
- * CarWithin project from another vehicle that uses the same system. Not yet seen from a Geely.
+ * CarWithin project from another vehicle that uses the same system.
  */
 class CarButtons {
     /** [key] is an Android media key, or null for a button with no use here. */

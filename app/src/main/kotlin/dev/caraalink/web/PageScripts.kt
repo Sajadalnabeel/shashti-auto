@@ -49,6 +49,27 @@ object PageScripts {
     const val PLAY = "(function(){${MEDIA}var y=document.getElementById('movie_player');if(y&&y.playVideo)y.playVideo();" +
         "if(v){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}})()"
 
+    /**
+     * Puts another video into the player that is already there: no page to load, and a full screen stays. Answers
+     * false where there is no such player. The address and title follow, as the rest of the app goes by them.
+     */
+    fun switchTo(id: String) = "(function(d){var y=document.getElementById('movie_player');" +
+        "if(location.pathname!='/watch'||!y||!y.loadVideoById||!y.getVideoData)return false;" +
+        "try{y.loadVideoById(d)}catch(e){return false}history.replaceState(history.state,'','/watch?v='+d);var n=0;" +
+        "var t=setInterval(function(){var i=y.getVideoData()||{};if(i.video_id==d&&i.title){document.title=i.title;clearInterval(t)}else if(++n>25)clearInterval(t)},200);" +
+        "return true})(${JSONObject.quote(id)})"
+
+    /** What the page itself made fill the screen, to do the same again on the next page. */
+    const val FULL_SCREEN_ID = "(function(){var e=document.fullscreenElement;return e&&e.id||''})()"
+
+    /** Makes the player fill the screen at the next touch, which must be a real one; the page never sees it. */
+    fun fullScreenOnTouch(id: String) = "(function(d){${MEDIA}var e=(d&&document.getElementById(d))||document.getElementById('movie_player')||(v&&v.parentElement);" +
+        "if(!e||document.fullscreenElement)return false;var k=['touchstart','touchend','pointerdown','pointerup','mousedown','mouseup','click'];" +
+        "var h=function(x){x.stopImmediatePropagation();if(x.type=='click')x.preventDefault();" +
+        "if((x.type=='touchend'||x.type=='click')&&!document.fullscreenElement){var p=e.requestFullscreen();if(p&&p.catch)p.catch(function(){})}};" +
+        "k.forEach(function(t){window.addEventListener(t,h,{capture:true,passive:false})});" +
+        "setTimeout(function(){k.forEach(function(t){window.removeEventListener(t,h,{capture:true})})},700);return true})(${JSONObject.quote(id)})"
+
     /** Ends the current track, so sites without a video list move on by themselves. */
     const val SKIP_TO_END = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"
 

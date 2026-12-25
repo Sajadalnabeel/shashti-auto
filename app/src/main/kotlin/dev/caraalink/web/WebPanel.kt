@@ -86,7 +86,6 @@ class WebPanel(
         override fun toggle() = togglePlay()
         override val hasSong get() = watch.playing || WebHistory.videoId(web.url) != null
         override fun onWheel(keyCode: Int) = showWheel(keyCode)
-        override fun onUnknown(name: String) = showNote(name, 5000)
         override fun next() = playNext()
         override fun previous() = playPrevious()
     }
@@ -133,6 +132,8 @@ class WebPanel(
                     if (fullscreen != null) { callback.onCustomViewHidden(); return }
                     fullscreen = view
                     fullscreenDone = callback
+                    fullAgainUntil = 0
+                    web.evaluateJavascript(PageScripts.FULL_SCREEN_ID) { id -> fullId = id?.trim('"').orEmpty().takeIf { Regex("[\\w-]+").matches(it) } ?: fullId }
                     root.addView(view, root.indexOfChild(cover), fill())
                 }
                 override fun onHideCustomView() {
@@ -284,6 +285,7 @@ class WebPanel(
 
     fun load(url: String) {
         history.visibility = View.GONE
+        wanted = WebHistory.videoId(url)
         web.loadUrl(url)
     }
 
@@ -293,6 +295,7 @@ class WebPanel(
         CookieManager.getInstance().flush()
         if (cover.visibility == View.VISIBLE) showSong()
         val id = WebHistory.videoId(url) ?: return
+        if (id == wanted) playSoonAfter(300, 1000, 1800)
         if (played.lastOrNull() != id) played += id
         // YouTube swaps the page's title a moment after its address.
         web.postDelayed({
@@ -366,7 +369,13 @@ class WebPanel(
         val parts = answer?.trim('"').orEmpty().split('|')
         val state = parts[0]
         val over = watch.onState(state)
-        if (state == "playing") playOrder++
+        val id = WebHistory.videoId(web.url)
+        // While the next song loads, the one before may still be heard.
+        if (state == "playing" && (wanted == null || wanted == id)) {
+            playOrder++
+            wanted = null
+            if (fullAgainUntil > android.os.SystemClock.elapsedRealtime() && fullscreen == null) fullScreen()
+        }
         cover.setPlaying(watch.playing)
         val now = android.os.SystemClock.elapsedRealtime()
         if (watch.playing) playingAt = now
@@ -435,7 +444,9 @@ class WebPanel(
         while (played.isNotEmpty() && played.last() == id) played.removeAt(played.lastIndex)
         val earlier = played.lastOrNull()
         val youTube = android.net.Uri.parse(web.url.orEmpty()).host.orEmpty().endsWith("youtube.com")
-        if (youTube && earlier != null) load(WebHistory.Video(earlier, "").url) else if (web.canGoBack()) web.goBack() else return
+        if (youTube && earlier != null) { skipTo(earlier); return }
+        if (!web.canGoBack()) return
+        web.goBack()
         playSoon()
     }
 
@@ -445,7 +456,7 @@ class WebPanel(
         web.evaluateJavascript(PageScripts.firstVideo(except)) { answer ->
             val id = answer?.trim('"').orEmpty()
             when {
-                WebHistory.videoId("https://m.youtube.com/watch?v=$id") != null -> { load("https://m.youtube.com/watch?v=$id"); playSoon() }
+                WebHistory.videoId("https://m.youtube.com/watch?v=$id") != null -> skipTo(id)
                 tries > 1 -> web.postDelayed({ openFirstVideo(except, tries - 1, otherwise) }, 800)
                 else -> otherwise()
             }
@@ -453,8 +464,59 @@ class WebPanel(
     }
 
     private fun playSoon() {
+        playOrder++
+        playSoonAfter(2500, 5000, 9000)
+    }
+
+    private fun playSoonAfter(vararg waits: Long) {
+        val order = playOrder
+        for (wait in waits) web.postDelayed({ if (isShowing && order == playOrder) run(PageScripts.PLAY) }, wait)
+    }
+
+    /** The video being changed to, until it is heard. */
+    private var wanted: String? = null
+    private var fullId = ""
+    /** A new page always leaves the full screen; until then it is put back. */
+    private var fullAgainUntil = 0L
+
+    /**
+     * To another video without a gap where possible: inside the player when only the player or the driving screen
+     * is seen, as the page around it would still tell of the video before.
+     */
+    private fun skipTo(id: String) {
+        val url = WebHistory.Video(id, "").url
+        val full = fullscreen != null || fullAgainUntil > android.os.SystemClock.elapsedRealtime()
+        fun wholePage() {
+            if (full) fullAgainUntil = android.os.SystemClock.elapsedRealtime() + 20_000
+            load(url)
+            playSoon()
+        }
+        if (!full && cover.visibility != View.VISIBLE) { wholePage(); return }
+        wanted = id
         val order = ++playOrder
-        for (wait in longArrayOf(2500, 5000, 9000)) web.postDelayed({ if (isShowing && order == playOrder) run(PageScripts.PLAY) }, wait)
+        web.evaluateJavascript(PageScripts.switchTo(id)) { done ->
+            if (!isShowing || order != playOrder) return@evaluateJavascript
+            if (done != "true") { wholePage(); return@evaluateJavascript }
+            for (wait in longArrayOf(500, 1200, 2000)) web.postDelayed({ if (isShowing) followSong() }, wait)
+            playSoonAfter(1500, 3000)
+            web.postDelayed({ if (isShowing && order == playOrder && wanted == id) wholePage() }, 6000)
+        }
+    }
+
+    /** Browsers only allow the full screen as the answer to a touch, so give the player one. */
+    private fun fullScreen() {
+        fullAgainUntil = 0
+        web.evaluateJavascript(PageScripts.fullScreenOnTouch(fullId)) { ready ->
+            if (!isShowing || ready != "true") return@evaluateJavascript
+            val at = android.os.SystemClock.uptimeMillis()
+            fun touch(action: Int) = android.view.MotionEvent.obtain(at, android.os.SystemClock.uptimeMillis(), action, web.width / 2f, web.height / 4f, 0).let {
+                it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                web.onTouchEvent(it)
+                it.recycle()
+            }
+            touch(android.view.MotionEvent.ACTION_DOWN)
+            web.postDelayed({ if (isShowing) touch(android.view.MotionEvent.ACTION_UP) }, 60)
+        }
     }
 
     /** Asked for by voice on the driving screen: search, then play the first result. */
