@@ -19,7 +19,7 @@ class FakeMirrorHost(private val startVideoResult: Boolean = true) : MirrorHost 
         return startVideoResult
     }
 
-    override fun onTouch(action: Int, x: Int, y: Int) {
+    override fun onTouch(action: Int, x: Int, y: Int, slot: Int) {
         touches.add(Triple(action, x, y))
     }
 

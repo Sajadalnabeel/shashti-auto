@@ -72,7 +72,8 @@ class Queued(val bytes: ByteArray, val video: Boolean = true) {
 interface MirrorHost {
     fun onCaptureConfig(config: CaptureConfig)
     fun onStartVideo(): Boolean
-    fun onTouch(action: Int, x: Int, y: Int)
+    /** One finger; [slot] tells fingers apart. */
+    fun onTouch(action: Int, x: Int, y: Int, slot: Int = 0)
     fun onKey(key: Int)
     fun onDataStreamOpen(stream: MirrorStream)
     fun onDataStreamClosed(stream: MirrorStream)
@@ -111,6 +112,7 @@ class MirrorControlChannel(
 ) : AdbTransport.StreamHandler {
 
     private val framers = HashMap<Int, ReqFramer>()
+    private var downsLogged = 0
 
     override fun onOpen(stream: MirrorStream) {
         framers[stream.localId] = ReqFramer()
@@ -154,12 +156,14 @@ class MirrorControlChannel(
                 val evType = bb.short.toInt()
                 val x = bb.short.toInt()
                 val y = bb.short.toInt()
-                bb.short // slot
+                val slot = bb.short.toInt()
+                // Shows from a log whether this car tells fingers apart.
+                if (evType == 2 && downsLogged < 60) { downsLogged++; logger.log("touch down slot=$slot x=$x y=$y") }
                 val key = bb.short.toInt() and 0xFFFF
                 when (evType) {
-                    1 -> host.onTouch(MotionEvent.ACTION_UP, x, y)
-                    2 -> host.onTouch(MotionEvent.ACTION_DOWN, x, y)
-                    3 -> host.onTouch(MotionEvent.ACTION_MOVE, x, y)
+                    1 -> host.onTouch(MotionEvent.ACTION_UP, x, y, slot)
+                    2 -> host.onTouch(MotionEvent.ACTION_DOWN, x, y, slot)
+                    3 -> host.onTouch(MotionEvent.ACTION_MOVE, x, y, slot)
                     4 -> host.onKey(key)
                 }
             }

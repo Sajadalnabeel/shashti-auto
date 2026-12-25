@@ -112,8 +112,10 @@ class AaCarPresentation(
             if (ev.actionMasked == MotionEvent.ACTION_DOWN) { tapX = ev.x; tapY = ev.y }
             if (ev.actionMasked == MotionEvent.ACTION_UP && Math.hypot((ev.x - tapX).toDouble(), (ev.y - tapY).toDouble()) < dp(14)) closePanel()
             val action = when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> 0
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> 1
+                MotionEvent.ACTION_DOWN -> 0
+                MotionEvent.ACTION_POINTER_DOWN -> 5
+                MotionEvent.ACTION_UP -> 1
+                MotionEvent.ACTION_POINTER_UP -> 6
                 MotionEvent.ACTION_MOVE -> {
                     val now = android.os.SystemClock.uptimeMillis()
                     if (now - lastMoveAt < 15) return@setOnTouchListener true

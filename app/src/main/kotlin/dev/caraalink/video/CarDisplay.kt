@@ -35,6 +35,7 @@ class CarDisplay(
     @Volatile var screen = CarScreen.STARTING
         private set
     private var touchDownAt = 0L
+    private val fingers = TouchAssembler()
 
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
     fun attach(surface: Surface, w: Int, h: Int) = main.post {
@@ -133,12 +134,22 @@ class CarDisplay(
     }
 
     /** Car touch in car-display pixels, delivered to whatever is on screen. */
-    fun touch(action: Int, x: Float, y: Float) = main.post {
+    fun touch(action: Int, x: Float, y: Float, slot: Int = 0) = main.post {
+        val touch = fingers.onFinger(action, slot, x, y) ?: return@post
         val view = presentation?.window?.decorView ?: return@post
         val now = SystemClock.uptimeMillis()
-        if (action == MotionEvent.ACTION_DOWN) touchDownAt = now
-        val ev = MotionEvent.obtain(touchDownAt, now, action, x, y, 0)
-        ev.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+        if (touch.action == MotionEvent.ACTION_DOWN) touchDownAt = now
+        val ids = Array(touch.fingers.size) { i ->
+            MotionEvent.PointerProperties().apply { id = touch.fingers[i].id; toolType = MotionEvent.TOOL_TYPE_FINGER }
+        }
+        val places = Array(touch.fingers.size) { i ->
+            MotionEvent.PointerCoords().apply { this.x = touch.fingers[i].x; this.y = touch.fingers[i].y; pressure = 1f; size = 1f }
+        }
+        val masked = if (touch.action == MotionEvent.ACTION_POINTER_DOWN || touch.action == MotionEvent.ACTION_POINTER_UP) {
+            touch.action or (touch.index shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+        } else touch.action
+        val ev = MotionEvent.obtain(touchDownAt, now, masked, ids.size, ids, places, 0, 0, 1f, 1f, 0, 0,
+            android.view.InputDevice.SOURCE_TOUCHSCREEN, 0)
         view.dispatchTouchEvent(ev)
         ev.recycle()
     }

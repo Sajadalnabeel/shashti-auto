@@ -621,7 +621,7 @@ class QdTransport(
             3 -> MotionEvent.ACTION_MOVE
             else -> action.takeIf { it in 0..2 } ?: return
         }
-        host.onTouch(ev, x.toInt(), y.toInt())
+        host.onTouch(ev, x.toInt(), y.toInt(), p[5].toInt())
     }
 
     /** CarSession hands over int32 LE length + Annex-B frames, as on CarbitLink's data channel. */
