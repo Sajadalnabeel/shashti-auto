@@ -5,7 +5,7 @@ import org.json.JSONObject
 /** JavaScript run in the open page, on behalf of the car keyboard and the music buttons. */
 object PageScripts {
     private const val FIELD = "var e=document.activeElement;while(e&&e.shadowRoot&&e.shadowRoot.activeElement)e=e.shadowRoot.activeElement;"
-    private const val MEDIA = "var m=[].slice.call(document.querySelectorAll('video,audio'));var v=m.filter(function(x){return !x.paused})[0]||m[0];"
+    private const val MEDIA = "var m=[].slice.call(document.querySelectorAll('video,audio'));var v=m.filter(function(x){return !x.paused})[0]||m.filter(function(x){return x.readyState>0})[0]||m[0];"
 
     /** 0: no text field has the focus, 1: one has, 2: a password field has. */
     const val EDITING = "(function(){${FIELD}return e&&(e.isContentEditable||e.tagName=='TEXTAREA'||" +
@@ -31,14 +31,19 @@ object PageScripts {
         "var go=e.dispatchEvent(new KeyboardEvent('keydown',o));e.dispatchEvent(new KeyboardEvent('keyup',o));" +
         "if(go&&e.form){if(e.form.requestSubmit)e.form.requestSubmit();else e.form.submit()}})()"
 
-    const val IS_PLAYING = "[].slice.call(document.querySelectorAll('video,audio')).some(function(x){return !x.paused&&!x.ended})"
+    /** playing, muted (playing without sound), ended, paused, or none when the page has nothing to play. */
+    const val STATE = "(function(){${MEDIA}var y=document.getElementById('movie_player');" +
+        "if(v&&!v.paused&&!v.ended)return v.muted?'muted':'playing';" +
+        // The end of an advert is not the end of the song.
+        "if(y&&y.classList.contains('ad-showing'))return 'paused';" +
+        "if((v&&v.ended)||(y&&y.getPlayerState&&y.getPlayerState()===0))return 'ended';return v?'paused':'none'})()"
 
-    const val PLAY_PAUSE = "(function(){${MEDIA}if(v){if(v.paused)v.play();else v.pause()}})()"
+    /** Through YouTube's own player where there is one, so its state follows. */
+    const val PAUSE = "(function(){${MEDIA}var y=document.getElementById('movie_player');if(y&&y.pauseVideo)y.pauseVideo();" +
+        "m.forEach(function(x){if(!x.paused)x.pause()})})()"
 
-    /** So the song doesn't talk over the driver. */
-    const val PAUSE = "(function(){${MEDIA}if(v)v.pause()})()"
-
-    const val PLAY = "(function(){${MEDIA}if(v){v.muted=false;v.play()}})()"
+    const val PLAY = "(function(){${MEDIA}var y=document.getElementById('movie_player');if(y&&y.playVideo)y.playVideo();" +
+        "if(v){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}})()"
 
     /** Ends the current track, so sites without a video list move on by themselves. */
     const val SKIP_TO_END = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"

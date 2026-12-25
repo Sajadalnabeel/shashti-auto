@@ -71,6 +71,12 @@ class WebPanel(
         @Deprecated("Deprecated in Java") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
     }
 
+    private val watch = SongWatch()
+    private val wheel = WheelControls(context, ::play, ::pause, ::playNext, ::playPrevious)
+    /** Songs in the order they were opened, the current one last; starts with what was watched on earlier drives. */
+    private val played = WebHistory.videos(context).map { it.id }.asReversed().toMutableList()
+    /** Changes whenever a play that is still waiting is no longer wanted. */
+    private var playOrder = 0
     private val queue = TypingQueue()
     private val typed = StringBuilder()
     private var password = false
@@ -135,7 +141,7 @@ class WebPanel(
             },
             onHide = { setKeyboard(false) },
             onVoice = { language ->
-                run(PageScripts.PAUSE)
+                pause()
                 keyboard.showTyped(Lang.text(context, R.string.web_voice_listening))
                 voice.start(language)
             },
@@ -146,11 +152,11 @@ class WebPanel(
         }
         cover = DriveScreen(
             context,
-            onPrevious = { if (web.canGoBack()) { web.goBack(); playSoon() } },
-            onPlayPause = { run(PageScripts.PLAY_PAUSE) },
+            onPrevious = ::playPrevious,
+            onPlayPause = { if (watch.playing) pause() else play() },
             onNext = ::playNext,
             onVoice = {
-                run(PageScripts.PAUSE)
+                pause()
                 cover.message(Lang.text(context, R.string.web_voice_listening))
                 voice.start(if (Lang.current(context) == Lang.ENGLISH) "en-US" else "ar-IQ")
             },
@@ -173,7 +179,7 @@ class WebPanel(
         override fun run() {
             guard.onTick(android.os.SystemClock.elapsedRealtime())
             applyGuard()
-            showPlaying()
+            followSong()
             root.postDelayed(this, 1000)
         }
     }
@@ -198,6 +204,7 @@ class WebPanel(
         fullscreenDone?.onCustomViewHidden()
         root.removeCallbacks(tick)
         voice.stop()
+        wheel.release()
         // The car is often unplugged seconds later, before the browser would save on its own.
         CookieManager.getInstance().flush()
         web.stopLoading()
@@ -267,6 +274,7 @@ class WebPanel(
         CookieManager.getInstance().flush()
         if (cover.visibility == View.VISIBLE) showSong()
         val id = WebHistory.videoId(url) ?: return
+        if (played.lastOrNull() != id) played += id
         // YouTube swaps the page's title a moment after its address.
         web.postDelayed({
             if (!isShowing || WebHistory.videoId(web.url) != id) return@postDelayed
@@ -314,7 +322,7 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
-        if (covered && !was) { setKeyboard(false); showSong(); showPlaying() }
+        if (covered && !was) { setKeyboard(false); showSong(); followSong() }
         if (!covered && was) voice.stop()
     }
 
@@ -334,8 +342,30 @@ class WebPanel(
         }
     }
 
-    private fun showPlaying() {
-        if (cover.visibility == View.VISIBLE) web.evaluateJavascript(PageScripts.IS_PLAYING) { if (isShowing) cover.setPlaying(it == "true") }
+    private fun followSong() = web.evaluateJavascript(PageScripts.STATE) { answer ->
+        if (!isShowing) return@evaluateJavascript
+        val state = answer?.trim('"').orEmpty()
+        val over = watch.onState(state)
+        if (state == "playing") playOrder++
+        cover.setPlaying(watch.playing)
+        wheel.update(watch.playing, pageTitle())
+        // With the picture showing, YouTube's own autoplay switch decides.
+        if (over && cover.visibility == View.VISIBLE && WebHistory.videoId(web.url) != null) playNext()
+    }
+
+    private fun pause() {
+        playOrder++
+        run(PageScripts.PAUSE)
+    }
+
+    private fun play() {
+        if (watch.ended) { playNext(); return }
+        val order = ++playOrder
+        run(PageScripts.PLAY)
+        // Seeing it play changes the order; still the same means the player is stuck, and a fresh page helps.
+        web.postDelayed({
+            if (isShowing && order == playOrder && !watch.playing && WebHistory.videoId(web.url) != null) { web.reload(); playSoon() }
+        }, 4000)
     }
 
     private fun pageTitle() = web.title.orEmpty().removeSuffix(" - YouTube").trim()
@@ -343,7 +373,21 @@ class WebPanel(
     private fun playNext() {
         val id = WebHistory.videoId(web.url)
         if (id == null) { run(PageScripts.SKIP_TO_END); return }
-        openFirstVideo(WebHistory.videos(context).take(10).map { it.id } + id, tries = 4) { run(PageScripts.SKIP_TO_END) }
+        val heard = played.takeLast(30) + id
+        openFirstVideo(heard, tries = 4) {
+            // No suggestions on the page: look for more like this one.
+            load(CarWeb.searchFor(pageTitle()))
+            web.postDelayed({ openFirstVideo(heard, tries = 12) {} }, 1500)
+        }
+    }
+
+    private fun playPrevious() {
+        val id = WebHistory.videoId(web.url)
+        while (played.isNotEmpty() && played.last() == id) played.removeAt(played.lastIndex)
+        val earlier = played.lastOrNull()
+        val youTube = android.net.Uri.parse(web.url.orEmpty()).host.orEmpty().endsWith("youtube.com")
+        if (youTube && earlier != null) load(WebHistory.Video(earlier, "").url) else if (web.canGoBack()) web.goBack() else return
+        playSoon()
     }
 
     /** Results load a while after the page, so look a few times. */
@@ -360,7 +404,8 @@ class WebPanel(
     }
 
     private fun playSoon() {
-        for (wait in longArrayOf(2500, 5000)) web.postDelayed({ if (isShowing) run(PageScripts.PLAY) }, wait)
+        val order = ++playOrder
+        for (wait in longArrayOf(2500, 5000, 9000)) web.postDelayed({ if (isShowing && order == playOrder) run(PageScripts.PLAY) }, wait)
     }
 
     /** Asked for by voice on the driving screen: search, then play the first result. */
