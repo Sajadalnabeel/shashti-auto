@@ -72,7 +72,12 @@ class WebPanel(
     }
 
     private val watch = SongWatch()
-    private val wheel = WheelControls(context, ::play, ::pause, ::playNext, ::playPrevious)
+    private val wheel = object : WheelControls.Player {
+        override fun play() = this@WebPanel.play()
+        override fun pause() = this@WebPanel.pause()
+        override fun next() = playNext()
+        override fun previous() = playPrevious()
+    }
     /** Songs in the order they were opened, the current one last; starts with what was watched on earlier drives. */
     private val played = WebHistory.videos(context).map { it.id }.asReversed().toMutableList()
     /** Changes whenever a play that is still waiting is no longer wanted. */
@@ -187,6 +192,7 @@ class WebPanel(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         isShowing = true
+        WheelControls.attach(context, wheel)
         root.postDelayed(tick, 1000)
         if (listening || !hasLocation()) return
         runCatching {
@@ -204,7 +210,7 @@ class WebPanel(
         fullscreenDone?.onCustomViewHidden()
         root.removeCallbacks(tick)
         voice.stop()
-        wheel.release()
+        WheelControls.detach(wheel)
         // The car is often unplugged seconds later, before the browser would save on its own.
         CookieManager.getInstance().flush()
         web.stopLoading()
@@ -322,6 +328,7 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
+        if (covered != was && isShowing) WheelControls.claimSoon("picture ${if (covered) "hidden" else "showing"}")
         if (covered && !was) { setKeyboard(false); showSong(); followSong() }
         if (!covered && was) voice.stop()
     }
@@ -348,7 +355,7 @@ class WebPanel(
         val over = watch.onState(state)
         if (state == "playing") playOrder++
         cover.setPlaying(watch.playing)
-        wheel.update(watch.playing, pageTitle())
+        WheelControls.update(context, watch.playing, pageTitle())
         // With the picture showing, YouTube's own autoplay switch decides.
         if (over && cover.visibility == View.VISIBLE && WebHistory.videoId(web.url) != null) playNext()
     }
