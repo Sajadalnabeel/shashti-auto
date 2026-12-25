@@ -30,6 +30,8 @@ class DriveScreen(
     onNext: () -> Unit,
     onVoice: () -> Unit,
     onOpenAa: () -> Unit,
+    /** Beside Android Auto: no picture, fewer and larger choices. */
+    private val narrow: Boolean = false,
 ) : LinearLayout(context) {
 
     class Choice(val label: String, val onPick: () -> Unit)
@@ -49,7 +51,7 @@ class DriveScreen(
     init {
         orientation = VERTICAL
         setBackgroundColor(Color.parseColor("#090D16"))
-        setPadding(dp(24), dp(20), dp(24), dp(16))
+        if (narrow) setPadding(dp(8), dp(12), dp(8), dp(10)) else setPadding(dp(24), dp(20), dp(24), dp(16))
         // Swallows touches meant for the page underneath.
         isClickable = true
         addView(player.apply {
@@ -57,7 +59,7 @@ class DriveScreen(
             addView(LinearLayout(context).apply {
                 orientation = VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(20), 0, dp(20), 0)
+                if (!narrow) setPadding(dp(20), 0, dp(20), 0)
                 addView(title)
                 addView(note, wide().apply { topMargin = dp(6) })
                 addView(controls.apply {
@@ -68,7 +70,7 @@ class DriveScreen(
                 }, wide().apply { topMargin = dp(18) })
                 addView(LinearLayout(context).apply {
                     addView(button("🎤  " + Lang.text(context, R.string.drive_voice), "#1F2C44", onVoice).apply { textSize = 19f })
-                    addView(button("Android Auto", "#1F2C44", onOpenAa).apply { textSize = 19f })
+                    addView(button(if (narrow) "✕" else "Android Auto", "#1F2C44", onOpenAa).apply { textSize = 19f })
                 }, wide().apply { topMargin = dp(4) })
             }, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 6f))
         }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -81,13 +83,13 @@ class DriveScreen(
         note.text = message
         controls.visibility = View.VISIBLE
         // Sites without a picture of the song, such as radio, get the whole width for the buttons.
-        art.visibility = if (videoId == null) View.GONE else View.VISIBLE
+        art.visibility = if (videoId == null || narrow) View.GONE else View.VISIBLE
         share(player, choices)
-        fill(others.take(3), dp(66))
+        fill(others.take(if (narrow) 2 else 3), dp(66))
         if (videoId != artId) {
             artId = videoId
             art.setImageBitmap(null)
-            if (videoId != null) loadArt(videoId)
+            if (videoId != null && !narrow) loadArt(videoId)
         }
     }
 
@@ -107,11 +109,11 @@ class DriveScreen(
         small.layoutParams = (small.layoutParams as LayoutParams).apply { height = ViewGroup.LayoutParams.WRAP_CONTENT; weight = 0f }
     }
 
-    /** Rows of three; a null [height] shares what there is. */
+    /** Rows of two or three; a null [height] shares what there is. */
     private fun fill(all: List<Choice>, height: Int?) {
         choices.removeAllViews()
-        for (three in all.chunked(3)) choices.addView(LinearLayout(context).apply {
-            for (choice in three) addView(button(choice.label, "#16233D", choice.onPick).apply {
+        for (row in all.chunked(if (narrow) 2 else 3)) choices.addView(LinearLayout(context).apply {
+            for (choice in row) addView(button(choice.label, "#16233D", choice.onPick).apply {
                 textSize = if (height == null) 21f else 16f
                 maxLines = 2
                 layoutParams.height = height ?: ViewGroup.LayoutParams.MATCH_PARENT

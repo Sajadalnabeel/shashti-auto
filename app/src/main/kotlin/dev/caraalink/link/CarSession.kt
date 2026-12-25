@@ -37,7 +37,7 @@ class CarSession(
     private val features = CarFeatures(context)
     private val display = CarDisplay(context, onOpenAa = { openAndroidAuto() }, onOpenWeb = { showWeb(dev.caraalink.web.CarWeb.lastUrl) })
     private val webCar = object : dev.caraalink.web.CarWeb.Car {
-        override fun openPage(url: String) = showWeb(url)
+        override fun openPage(url: String) { display.loadBeside(url) { showWeb(url) } }
         override fun typeText(text: String) { display.typeOnWeb(text) }
         override fun openAndroidAuto() = this@CarSession.openAndroidAuto()
     }

@@ -88,12 +88,24 @@ class CarDisplay(
         val open = presentation as? dev.caraalink.web.CarWebPresentation
         if (mode == Mode.WEB && open != null) { open.load(url); return@post }
         webUrl = url
+        beside = false
         screen = CarScreen.CLOSED
         mode = Mode.WEB
         showCurrent()
     }
 
-    fun typeOnWeb(text: String) = main.post { (presentation as? dev.caraalink.web.CarWebPresentation)?.type(text) }
+    /** Into the page beside Android Auto when there is one, else [otherwise]. */
+    fun loadBeside(url: String, otherwise: () -> Unit) = main.post {
+        if ((presentation as? AaCarPresentation)?.loadBeside(url) != true) otherwise()
+    }
+
+    fun typeOnWeb(text: String) = main.post {
+        (presentation as? dev.caraalink.web.CarWebPresentation)?.type(text)
+        (presentation as? AaCarPresentation)?.typeBeside(text)
+    }
+
+    /** A page is open beside Android Auto; outlives a rebuilt screen or a restarted session. */
+    private var beside = false
 
     private var webUrl = ""
     private var startOnAppList = false
@@ -108,7 +120,8 @@ class CarDisplay(
         presentation = try {
             when {
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
-                mode == Mode.WEB -> dev.caraalink.web.CarWebPresentation(context, display, webUrl, onUrl = { webUrl = it; dev.caraalink.web.CarWeb.lastUrl = it }, onOpenAa = onOpenAa)
+                mode == Mode.WEB -> dev.caraalink.web.CarWebPresentation(context, display, webUrl, onUrl = { webUrl = it; dev.caraalink.web.CarWeb.lastUrl = it }, onOpenAa = onOpenAa,
+                    onBeside = { beside = true; onOpenAa() })
                 else -> {
                     mode = Mode.STATUS
                     CarStatusPresentation(context, display, screen, onOpenAa, onOpenWeb)
@@ -126,6 +139,8 @@ class CarDisplay(
         return AaCarPresentation(
             context, display, w, h, wm, hm,
             onOpenApps = onOpenWeb,
+            startBeside = beside,
+            onBeside = { beside = it },
             startOnAppList = startOnAppList,
             onAppListOpened = { startOnAppList = false },
             onSurface = { s -> aaOnSurface?.invoke(s) },

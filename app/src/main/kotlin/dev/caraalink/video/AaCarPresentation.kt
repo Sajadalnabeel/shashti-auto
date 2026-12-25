@@ -45,7 +45,11 @@ class AaCarPresentation(
      */
     private val widthMargin: Int = 0,
     private val heightMargin: Int = 0,
+    /** Web pages over the whole screen. */
     private val onOpenApps: () -> Unit = {},
+    /** Open the page beside Android Auto as soon as it shows. */
+    private val startBeside: Boolean = false,
+    private val onBeside: (open: Boolean) -> Unit = {},
     /** Press through to the app list once video runs. */
     private val startOnAppList: Boolean = false,
     private val onAppListOpened: () -> Unit = {},
@@ -197,7 +201,8 @@ class AaCarPresentation(
         appsRoot = root
         root.addView(appsButton(root))
         if (texture is SurfaceView) texture.postDelayed({ watchSideBar(texture) }, 4000)
-        if (startOnAppList) texture.postDelayed({ openAppList(texture) }, 1500)
+        video = texture
+        if (startBeside) openBeside(whenReady = true) else if (startOnAppList) texture.postDelayed({ openAppList(texture) }, 1500)
         dev.caraalink.diagnostics.PerfStats.attachHud(context, root)
         setContentView(root)
     }
@@ -233,7 +238,7 @@ class AaCarPresentation(
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> v.alpha = 0.6f
                 MotionEvent.ACTION_CANCEL -> v.alpha = 1f
-                MotionEvent.ACTION_UP -> { v.alpha = 1f; onOpenApps() }
+                MotionEvent.ACTION_UP -> { v.alpha = 1f; if (web == null) openBeside() else closeBeside() }
             }
             true
         }
@@ -281,14 +286,8 @@ class AaCarPresentation(
         if (!isShowing || touched || taps >= 3 || looks++ > 40) return
         val again = Runnable { openAppList(video) }
         if (dev.caraalink.aa.AaSessionProbe.active?.hasReceivedVideo != true) { video.postDelayed(again, 500); return }
-        val dp = videoPxPerDp()
-        val half = (BAR_CORNER_HALF_DP * dp).toInt()
-        val cx = widthMargin / 2 + (BAR_CENTRE_DP * dp).toInt()
-        val cy = videoHeight - heightMargin / 2 - (BAR_BOTTOM_DP * dp).toInt()
-        val area = android.graphics.Rect(cx - half, cy - half, cx + half, cy + half)
-        grab(video, area) { bitmap ->
-            val icon = bitmap?.let(CornerIcon::of) ?: CornerIcon.NONE
-            if (!isShowing || touched) return@grab
+        corner { icon, press ->
+            if (touched) return@corner
             if (icon == CornerIcon.NONE || (icon == CornerIcon.DASHBOARD && taps > 0 && lastIcon == CornerIcon.APP_LIST)) {
                 // Nothing drawn there yet, or the app list has just opened and the corner changed to the way back.
                 if (icon == CornerIcon.NONE) {
@@ -297,13 +296,11 @@ class AaCarPresentation(
                     onAppListOpened()
                     coverSidePane(video)
                 }
-                return@grab
+                return@corner
             }
             lastIcon = icon
             taps++
-            val finger = listOf(Triple(cx - widthMargin / 2, cy - heightMargin / 2, 0))
-            onTouch(finger, 0, 0)
-            video.postDelayed({ onTouch(finger, 0, 1) }, 60)
+            press()
             video.postDelayed(again, 1200)
         }
     }
@@ -317,25 +314,108 @@ class AaCarPresentation(
     /** On wide screens Android Auto keeps the last app, usually the map, beside its app list. Cover it until the first tap. */
     private fun coverSidePane(video: View, tries: Int = 3) {
         if (!isShowing || touched) return
-        val contentWidth = videoWidth - widthMargin
-        val contentHeight = videoHeight - heightMargin
-        val left = widthMargin / 2 + contentWidth / 2
-        val top = heightMargin / 2 + contentHeight / 5
-        val area = android.graphics.Rect(left, top, widthMargin / 2 + contentWidth * 9 / 10, top + contentHeight * 3 / 5)
-        grab(video, area) { bitmap ->
-            val gap = bitmap?.let { SidePane.gap(it, (3 * videoPxPerDp()).toInt()) }
+        findGap { gap ->
             if (gap == null) {
                 // The panes may still be sliding in.
                 if (tries > 1) video.postDelayed({ coverSidePane(video, tries - 1) }, 700)
-                return@grab
+                return@findGap
             }
-            val root = appsRoot ?: return@grab
-            if (!isShowing || touched || panel != null) return@grab
-            val scale = root.width.toFloat() / contentWidth
-            val from = ((left - widthMargin / 2 + gap) * scale).toInt()
+            val root = appsRoot ?: return@findGap
+            if (touched || panel != null) return@findGap
+            val from = (gap * root.width.toFloat() / (videoWidth - widthMargin)).toInt()
             panel = shortcuts().also {
                 root.addView(it, FrameLayout.LayoutParams(root.width - from, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.RIGHT))
             }
+        }
+    }
+
+    // --- a web page beside the map ---
+
+    private lateinit var video: View
+    private var web: dev.caraalink.web.WebPanel? = null
+    private var besideWidth = 0
+
+    /** Covers the right of Android Auto, which goes on running, so the route and the music are both there. */
+    private fun openBeside(whenReady: Boolean = false) {
+        val root = appsRoot ?: return
+        if (web != null || (whenReady && !isShowing)) return
+        if (whenReady && dev.caraalink.aa.AaSessionProbe.active?.hasReceivedVideo != true) {
+            root.postDelayed({ openBeside(whenReady = true) }, 500)
+            return
+        }
+        touched = true
+        closePanel()
+        besideWidth = (root.width * (1 - MAP_SHARE)).toInt()
+        web = dev.caraalink.web.WebPanel(
+            context, dev.caraalink.web.CarWeb.lastUrl, beside = true,
+            onUrl = { dev.caraalink.web.CarWeb.lastUrl = it },
+            onOpenAa = ::closeBeside,
+            onResize = onOpenApps,
+            // Keys need the room; the map is back as soon as the typing is done.
+            onKeyboard = { shown -> sizeBeside(if (shown) ViewGroup.LayoutParams.MATCH_PARENT else besideWidth) },
+        )
+        root.addView(web, FrameLayout.LayoutParams(besideWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.RIGHT))
+        onBeside(true)
+        showMapAndPane()
+    }
+
+    private fun closeBeside() {
+        web?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        web = null
+        onBeside(false)
+    }
+
+    private fun sizeBeside(width: Int) {
+        val panel = web ?: return
+        panel.layoutParams = panel.layoutParams.apply { this.width = width }
+    }
+
+    /** The page's address, when one is open beside Android Auto. */
+    fun loadBeside(url: String): Boolean = web?.load(url) != null
+
+    fun typeBeside(text: String) { web?.type(text) }
+
+    /**
+     * Android Auto's own two-pane view leaves the map exactly the room the page doesn't take. Its corner icon
+     * leads there from any other view, and shows the app list icon when it is already up.
+     */
+    private fun showMapAndPane() = corner { icon, press ->
+        if (icon == CornerIcon.DASHBOARD) press()
+        video.postDelayed(::fitToPane, 1500)
+    }
+
+    private fun fitToPane() = findGap { gap ->
+        val root = appsRoot
+        if (gap == null || root == null || web == null) return@findGap
+        val scale = root.width.toFloat() / (videoWidth - widthMargin)
+        besideWidth = root.width - (gap * scale).toInt()
+        if (web?.layoutParams?.width != ViewGroup.LayoutParams.MATCH_PARENT) sizeBeside(besideWidth)
+    }
+
+    /** What the corner of the side bar shows, and a way to press it. */
+    private fun corner(then: (CornerIcon, press: () -> Unit) -> Unit) {
+        val dp = videoPxPerDp()
+        val half = (BAR_CORNER_HALF_DP * dp).toInt()
+        val cx = widthMargin / 2 + (BAR_CENTRE_DP * dp).toInt()
+        val cy = videoHeight - heightMargin / 2 - (BAR_BOTTOM_DP * dp).toInt()
+        grab(video, android.graphics.Rect(cx - half, cy - half, cx + half, cy + half)) { bitmap ->
+            if (!isShowing) return@grab
+            then(bitmap?.let(CornerIcon::of) ?: CornerIcon.NONE) {
+                val finger = listOf(Triple(cx - widthMargin / 2, cy - heightMargin / 2, 0))
+                onTouch(finger, 0, 0)
+                video.postDelayed({ onTouch(finger, 0, 1) }, 60)
+            }
+        }
+    }
+
+    /** Where Android Auto's right pane begins, in its own pixels; null while the view isn't split. */
+    private fun findGap(then: (Int?) -> Unit) {
+        val contentWidth = videoWidth - widthMargin
+        val contentHeight = videoHeight - heightMargin
+        val left = contentWidth / 2
+        val top = heightMargin / 2 + contentHeight / 5
+        grab(video, android.graphics.Rect(widthMargin / 2 + left, top, widthMargin / 2 + contentWidth * 9 / 10, top + contentHeight * 3 / 5)) { bitmap ->
+            if (isShowing) then(bitmap?.let { SidePane.gap(it, (3 * videoPxPerDp()).toInt()) }?.plus(left))
         }
     }
 
@@ -348,7 +428,7 @@ class AaCarPresentation(
         val tiles = dev.caraalink.web.CarWeb.Site.values().map { site ->
             tile(site.label, "#1F2C44") {
                 dev.caraalink.web.CarWeb.lastUrl = site.url
-                onOpenApps()
+                openBeside()
             }
         } + tile(Lang.text(context, dev.caraalink.R.string.panel_map), "#2563EB") { closePanel() }
         val card = android.widget.LinearLayout(context).apply {
@@ -406,6 +486,8 @@ class AaCarPresentation(
         /** One full step up would cover the unread dot that sits under the clock; this lands between it and the icon below. */
         private const val SLOT_LOWER_DP = 12.5f
         private const val STATUS_DP = 74f
+        /** The map's part of Android Auto's two-pane view on the Azkarra, until its real edge is found. */
+        private const val MAP_SHARE = 0.61f
 
         /** [step] icons above the app list icon. */
         fun barSlot(width: Int, height: Int, aaDp: Float, step: Int = 4): Pair<Float, Float> {

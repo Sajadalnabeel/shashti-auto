@@ -185,4 +185,5 @@
         <item>قرآن كريم</item>
         <item>أغاني أطفال</item>
     </string-array>
+    <string name="web_beside">بجانب الخريطة</string>
 </resources>

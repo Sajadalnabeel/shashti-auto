@@ -188,4 +188,5 @@
         <item>Pop hits</item>
         <item>Kids songs</item>
     </string-array>
+    <string name="web_beside">Beside the map</string>
 </resources>
