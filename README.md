@@ -20,9 +20,14 @@
 5. افتح CarbitLink على شاشة السيارة، ووصّل كابل بيانات بمنفذ البيانات.
 6. عندما يسألك الهاتف، اختر «شاشتي أوتو».
 
+لكي يرجع الفيديو عند التوقف، اسمح بالموقع واختر «الموقع الدقيق».
+
 ### المميزات
 - خرائط وWaze وسبوتفاي وكل ما يدعمه Android Auto
-- يوتيوب ومواقع أخرى على الشاشة، والصوت فقط أثناء القيادة
+- الخريطة ويوتيوب معًا على الشاشة، كل واحد في جهة
+- الفيديو والسيارة متوقفة، وأثناء القيادة الصوت مع أزرار كبيرة، وتطلب الأغنية بصوتك
+- سجل بآخر الفيديوهات، محفوظ على هاتفك فقط
+- تقريب الخريطة وتدويرها بإصبعين
 - عربي وكردي وإنكليزي، مع كيبورد عربي وكردي للمواقع
 
 </div>
@@ -37,7 +42,9 @@ Unofficial: not connected to Google, CarbitLink or any car maker. By [Sajad Alna
 ### Changes from the original (December 2026)
 - Arabic, English and Central Kurdish, chosen in the app
 - Interface size and 1080p choices, direct video path, faster touch
-- YouTube and other web pages on the car screen, with an Arabic/English/Kurdish keyboard; sound only while driving
+- YouTube and other web pages beside the map or full screen, with an Arabic/English/Kurdish keyboard, voice typing and a watch history kept on the phone
+- Video only while the car stands still; music controls while driving
+- Two-finger gestures from the car screen
 - Opens on Android Auto's app list, with shortcuts beside it
 - Removed the self-updater, its install permission, and the donation pop-ups
 
