@@ -24,7 +24,9 @@
 
 ### المميزات
 - خرائط وWaze وسبوتفاي وكل ما يدعمه Android Auto
-- الخريطة ويوتيوب معًا على الشاشة، كل واحد في جهة
+- الخريطة ويوتيوب معًا على الشاشة، وتنتقل بين نصف الشاشة والشاشة الكاملة بدون أن تنقطع الأغنية
+- التحكم بأغاني يوتيوب من أزرار المقود (مجرّب على ازكارا 2023)
+- الأغنية التالية تبدأ وحدها أثناء القيادة
 - الفيديو والسيارة متوقفة، وأثناء القيادة الصوت مع أزرار كبيرة، وتطلب الأغنية بصوتك
 - سجل بآخر الفيديوهات، محفوظ على هاتفك فقط
 - تقريب الخريطة وتدويرها بإصبعين
@@ -44,6 +46,8 @@ Unofficial: not connected to Google, CarbitLink or any car maker. By [Sajad Alna
 - Interface size and 1080p choices, direct video path, faster touch
 - YouTube and other web pages beside the map or full screen, with an Arabic/English/Kurdish keyboard, voice typing and a watch history kept on the phone
 - Video only while the car stands still; music controls while driving
+- Half screen and full screen without restarting the song
+- Steering wheel buttons control YouTube (tested on the Azkarra 2023)
 - Two-finger gestures from the car screen
 - Opens on Android Auto's app list, with shortcuts beside it
 - Removed the self-updater, its install permission, and the donation pop-ups
