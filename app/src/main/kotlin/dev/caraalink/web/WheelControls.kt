@@ -18,8 +18,8 @@ import dev.caraalink.aa.AaSessionProbe
 import dev.caraalink.diagnostics.DiagnosticLogger
 
 /**
- * The steering wheel's music buttons. CarbitLink carries touch only, so the car sends them over Bluetooth, and
- * Android gives them to the player that sounded last. A WebView doesn't announce itself as a player; this does.
+ * The steering wheel's music buttons. The car sends them over Bluetooth while its own music screen is up, and maybe
+ * over the cable while CarbitLink is (see CarButtons). Android gives those from Bluetooth to the player that sounded last. A WebView doesn't announce itself as a player; this does.
  * One for the whole app: to the car, a page that moves to the full screen stays the same player. Main thread only.
  *
  * Taking key events as well as transport calls, and passing buttons on to Android Auto, follows AA Bridge's
@@ -36,6 +36,8 @@ object WheelControls {
         fun previous()
         /** A button arrived; shown on the car screen. */
         fun onWheel(keyCode: Int)
+        /** Something came from the car that this app has no use for yet. */
+        fun onUnknown(name: String)
     }
 
     /** Android Auto drops keys it wasn't told to expect. */
@@ -47,6 +49,7 @@ object WheelControls {
     private const val LEAVE_AFTER_MS = 8_000L
     private const val CLAIM_GAP_MS = 3_000L
     private const val JUMP_MS = 3_000L
+    private const val BOTH_WAYS_MS = 700L
 
     private val main = Handler(Looper.getMainLooper())
     private var session: MediaSession? = null
@@ -113,8 +116,22 @@ object WheelControls {
         override fun onSkipToPrevious() = press(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "call")
     }
 
+    fun unknown(name: String) {
+        player?.onUnknown(name)
+    }
+
+    private var lastKey = 0
+    private var lastByCable = false
+    private var lastAt = 0L
+
     /** One of [KEYS], from Bluetooth or from the cable. */
     fun press(key: Int, from: String) {
+        // The car may send one press over both ways.
+        val now = SystemClock.elapsedRealtime()
+        if (key == lastKey && (from == "cable") != lastByCable && now - lastAt < BOTH_WAYS_MS) return
+        lastKey = key
+        lastByCable = from == "cable"
+        lastAt = now
         val page = player
         val auto = AaSessionProbe.active
         logger?.log("wheel $from $key -> ${if (page?.hasSong == true) "page" else if (auto != null) "Android Auto" else "nobody"}")

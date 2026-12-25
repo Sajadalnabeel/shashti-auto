@@ -19,6 +19,9 @@ class PxcChannel(
     private val onClientInfo: (JSONObject) -> Unit,
     /** Body for the reply to a car request, or null for an empty ack. */
     private val replyBody: (cmd: Int) -> ByteArray? = { null },
+    private val onButton: (CarButtons.Press) -> Unit = {},
+    /** A request that didn't come while connecting, so probably the answer to something the driver did. */
+    private val onNewRequest: (cmd: Int) -> Unit = {},
 ) : AdbTransport.StreamHandler {
 
     private val buffers = HashMap<Int, ByteArray>()
@@ -32,6 +35,10 @@ class PxcChannel(
         buffers.remove(stream.localId)
         if (channelOf.remove(stream.localId) == P2C_CHANNEL) stopHeartbeat(stream)
     }
+
+    private val buttons = CarButtons()
+    private val usual = HashSet<Int>()
+    private var firstAt = 0L
 
     private var heartbeat: Thread? = null
     @Volatile private var p2cStream: MirrorStream? = null
@@ -105,6 +112,15 @@ class PxcChannel(
         if (cmd != HEARTBEAT && cmd != 0x10750 && cmd != 0x10430) {
             logger.log("PXC C2P 0x${hex(cmd)} len=${body.size}" + preview(body))
         }
+        val now = System.nanoTime() / 1_000_000
+        if (firstAt == 0L || cmd == CLIENT_INFO) firstAt = now
+        if (cmd == CarButtons.REQUEST) {
+            buttons.onMessage(body, now)?.let(onButton)
+        } else if (now - firstAt < SETTLING_MS) {
+            usual += cmd
+        } else if (cmd != HEARTBEAT && usual.add(cmd)) {
+            onNewRequest(cmd)
+        }
         when {
             cmd == CLIENT_INFO -> {
                 runCatching { onClientInfo(JSONObject(String(body, Charsets.UTF_8))) }
@@ -149,6 +165,7 @@ class PxcChannel(
 
     companion object {
         const val CLIENT_INFO = 0x10010
+        private const val SETTLING_MS = 30_000L
         const val P2C_CHANNEL = 0x20000
         const val HEARTBEAT = 0x70000000
     }

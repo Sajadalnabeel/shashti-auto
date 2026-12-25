@@ -99,7 +99,9 @@ class CarSession(
     }
 
     private fun channels(): (String) -> AdbTransport.StreamHandler? {
-        val pxc = PxcChannel(logger, { info -> onClientInfo(info) }, features::replyBody).also { this.pxc = it }
+        val pxc = PxcChannel(logger, { info -> onClientInfo(info) }, features::replyBody,
+            onButton = { press -> onCarButton(press.key, "0x%04X".format(press.code)) },
+            onNewRequest = { cmd -> onCarButton(null, "%05X".format(cmd)) }).also { this.pxc = it }
         val ctrl = MirrorControlChannel(logger, this, context)
         val data = MirrorDataChannel(logger, this)
         return { service ->
@@ -483,8 +485,16 @@ class CarSession(
 
     override fun onKey(key: Int) {
         logger.log("car key $key")
-        if (key in dev.caraalink.web.WheelControls.KEYS) android.os.Handler(android.os.Looper.getMainLooper()).post { dev.caraalink.web.WheelControls.press(key, "cable") }
         if (key == MirrorControlChannel.KEY_HOME || key == MirrorControlChannel.KEY_BACK) closeAa()
+        else onCarButton(key.takeIf { it in dev.caraalink.web.WheelControls.KEYS }, "K$key")
+    }
+
+    /** A button of the car that came over the cable; one with no known use only shows its [name] on the screen. */
+    private fun onCarButton(key: Int?, name: String) {
+        logger.log("car button $name -> $key")
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (key != null) dev.caraalink.web.WheelControls.press(key, "cable") else dev.caraalink.web.WheelControls.unknown(name)
+        }
     }
 
     override fun onDataStreamOpen(stream: MirrorStream) {

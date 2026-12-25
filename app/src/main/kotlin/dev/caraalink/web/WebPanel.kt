@@ -86,6 +86,7 @@ class WebPanel(
         override fun toggle() = togglePlay()
         override val hasSong get() = watch.playing || WebHistory.videoId(web.url) != null
         override fun onWheel(keyCode: Int) = showWheel(keyCode)
+        override fun onUnknown(name: String) = showNote(name, 5000)
         override fun next() = playNext()
         override fun previous() = playPrevious()
     }
@@ -390,10 +391,14 @@ class WebPanel(
             android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> R.string.car_pause
             else -> if (watch.playing) R.string.car_pause else R.string.car_play
         }
-        wheelNote.text = Lang.text(context, R.string.car_wheel) + ": " + Lang.text(context, word)
+        showNote(Lang.text(context, word), 2000)
+    }
+
+    private fun showNote(words: String, forMs: Long) {
+        wheelNote.text = Lang.text(context, R.string.car_wheel) + ": " + words
         wheelNote.visibility = View.VISIBLE
         wheelNote.removeCallbacks(hideWheel)
-        wheelNote.postDelayed(hideWheel, 2000)
+        wheelNote.postDelayed(hideWheel, forMs)
     }
 
     private fun pause() {
