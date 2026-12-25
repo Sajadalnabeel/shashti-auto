@@ -168,4 +168,9 @@
     <string name="language_title">اللغة</string>
     <string name="kurdish_keyboard">كيبورد كردي على شاشة السيارة</string>
     <string name="unofficial">تطبيق غير رسمي، ولا علاقة له بـ Google أو CarbitLink أو أي شركة سيارات.</string>
+    <string name="web_history">السجل</string>
+    <string name="web_history_empty">الفيديوهات التي تفتحها ستظهر هنا</string>
+    <string name="web_history_clear">مسح السجل</string>
+    <string name="web_voice_listening">تكلّم الآن…</string>
+    <string name="web_voice_failed">لم أسمعك جيدًا. اضغط 🎤 وحاول مرة أخرى</string>
 </resources>

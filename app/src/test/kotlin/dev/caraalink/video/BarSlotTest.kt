@@ -1,18 +1,20 @@
 package dev.caraalink.video
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BarSlotTest {
-    @Test fun `sits in the gap between the clock and the maps icon on the Azkarra`() {
+    @Test fun `sits between the unread dot and the maps icon on the Azkarra`() {
         val (x, y) = AaCarPresentation.barSlot(1920, 650, 1.5f)
+        val half = AaCarPresentation.BAR_ICON_DP * 1.5f / 2
         assertEquals(57f, x, 1f)
-        // Photos: the clock ends at 114 px and the maps icon starts at 231 px.
-        assertEquals((114 + 231) / 2f + 5, y, 3f)
+        // Photos: the dot ends at 150 px and the maps icon starts at 240 px.
+        assertTrue(y - half > 150)
+        assertTrue(y + half < 236)
     }
 
     @Test fun `large interface has no free slot`() {
-        assertEquals(1850f, AaCarPresentation.barSlot(1920, 650, 2f).first, 1f)
-        assertEquals(325f, AaCarPresentation.barSlot(1920, 650, 1.5f, step = -1).second, 0f)
+        assertEquals(1852f, AaCarPresentation.barSlot(1920, 650, 2f).first, 1f)
     }
 }

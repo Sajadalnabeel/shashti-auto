@@ -24,6 +24,9 @@ object CarWeb {
 
     @Volatile var car: Car? = null
 
+    fun mayUseMicrophone(scheme: String?, host: String?): Boolean =
+        scheme == "https" && host != null && listOf("youtube.com", "google.com").any { host == it || host.endsWith(".$it") }
+
     /** A web address opens as it is; anything else becomes a YouTube search. */
     fun addressFor(input: String): String {
         val text = input.trim()

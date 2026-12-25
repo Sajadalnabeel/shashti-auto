@@ -33,6 +33,9 @@ object PageScripts {
 
     const val PLAY_PAUSE = "(function(){${MEDIA}if(v){if(v.paused)v.play();else v.pause()}})()"
 
+    /** So the song doesn't talk over the driver. */
+    const val PAUSE = "(function(){${MEDIA}if(v)v.pause()})()"
+
     /** Ends the current track, so the site moves on to its next one. */
     const val NEXT = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"
 }

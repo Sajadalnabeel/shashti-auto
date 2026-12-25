@@ -169,4 +169,9 @@
         <item>خاوە؟ «نەرم 60» تاقی بکەرەوە، ئەگەر پچڕپچڕ بوو بگەڕێوە بۆ «ئاسایی».</item>
         <item>هەموو شتێک لە کاتی وەستاندا ڕێک بخە، و ئاگات لە ڕێگا بێت.</item>
     </string-array>
+    <string name="web_history">مێژوو</string>
+    <string name="web_history_empty">ئەو ڤیدیۆیانەی دەیانکەیتەوە لێرە دەردەکەون</string>
+    <string name="web_history_clear">سڕینەوەی مێژوو</string>
+    <string name="web_voice_listening">ئێستا قسە بکە…</string>
+    <string name="web_voice_failed">باش نەبیسترا. 🎤 دابگرە و دووبارە هەوڵ بدەرەوە</string>
 </resources>

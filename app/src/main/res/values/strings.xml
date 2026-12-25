@@ -171,4 +171,9 @@
     <string name="language_title">Language</string>
     <string name="kurdish_keyboard">Kurdish keyboard on the car screen</string>
     <string name="unofficial">Unofficial app, not connected to Google, CarbitLink or any car maker.</string>
+    <string name="web_history">History</string>
+    <string name="web_history_empty">Videos you open here will show up in this list</string>
+    <string name="web_history_clear">Clear history</string>
+    <string name="web_voice_listening">Speak now…</string>
+    <string name="web_voice_failed">Didn\'t catch that. Tap 🎤 and try again</string>
 </resources>

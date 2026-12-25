@@ -45,6 +45,7 @@ class CarWebPresentation(
     private lateinit var cover: View
     private lateinit var coverText: TextView
     private lateinit var keyboard: CarKeyboard
+    private lateinit var history: android.widget.ScrollView
     private lateinit var root: FrameLayout
     private val guard = ParkGuard()
     private var fullscreen: View? = null
@@ -80,11 +81,18 @@ class CarWebPresentation(
             webViewClient = object : WebViewClient() {
                 // Only https pages: "open in app" links would leave the car screen for the phone.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
-                override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = onUrl(url)
+                override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = visited(url)
                 override fun onPageFinished(view: WebView, url: String) { CookieManager.getInstance().flush(); applyGuard() }
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean { onOpenAa(); return true }
             }
             webChromeClient = object : WebChromeClient() {
+                /** Voice search on Google's own sites; every other page and every other device stays refused. */
+                override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+                    val mic = android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                    val allowed = CarWeb.mayUseMicrophone(request.origin.scheme, request.origin.host) && mic in request.resources &&
+                        context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    if (allowed) request.grant(arrayOf(mic)) else request.deny()
+                }
                 override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                     if (fullscreen != null) { callback.onCustomViewHidden(); return }
                     fullscreen = view
@@ -113,12 +121,21 @@ class CarWebPresentation(
                 setKeyboard(false)
             },
             onHide = { setKeyboard(false) },
+            onVoice = { language ->
+                run(PageScripts.PAUSE)
+                keyboard.showTyped(Lang.text(context, R.string.web_voice_listening))
+                voice.start(language)
+            },
         ).apply { visibility = View.GONE }
         coverText = TextView(context).apply {
             textSize = 24f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
+        }
+        history = android.widget.ScrollView(context).apply {
+            setBackgroundColor(Color.parseColor("#090D16"))
+            visibility = View.GONE
         }
         cover = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -139,7 +156,8 @@ class CarWebPresentation(
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(bar())
-                addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                addView(FrameLayout(context).apply { addView(web, fill()); addView(history, fill()) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
                 addView(keyboard)
             }, fill())
             addView(cover, fill())
@@ -164,6 +182,9 @@ class CarWebPresentation(
         if (listening) context.getSystemService(LocationManager::class.java).removeUpdates(locations)
         listening = false
         fullscreenDone?.onCustomViewHidden()
+        voice.stop()
+        // The car is often unplugged seconds later, before the browser would save on its own.
+        CookieManager.getInstance().flush()
         web.stopLoading()
         (web.parent as? ViewGroup)?.removeView(web)
         web.destroy()
@@ -182,10 +203,20 @@ class CarWebPresentation(
         val target = if (show) View.VISIBLE else View.GONE
         if (keyboard.visibility == target) return
         keyboard.visibility = target
+        if (!show) voice.stop()
         typed.setLength(0)
         keyboard.showTyped("")
         // The page just got shorter; bring the field back into view.
         if (show) web.postDelayed({ if (isShowing) run(PageScripts.REVEAL) }, 200)
+    }
+
+    private val voice by lazy {
+        VoiceTyping(
+            context,
+            onPartial = { if (isShowing) keyboard.showTyped(it) },
+            onResult = { if (isShowing) { queue.type(it); typed.append(it); typedChanged() } },
+            onFailed = { if (isShowing) keyboard.showTyped(Lang.text(context, R.string.web_voice_failed)) },
+        )
     }
 
     private val queue = TypingQueue()
@@ -209,7 +240,50 @@ class CarWebPresentation(
 
     private fun run(script: String) = web.evaluateJavascript(script, null)
 
-    fun load(url: String) = web.loadUrl(url)
+    fun load(url: String) {
+        history.visibility = View.GONE
+        web.loadUrl(url)
+    }
+
+    private fun visited(url: String) {
+        onUrl(url)
+        WebHistory.setLastUrl(context, url)
+        CookieManager.getInstance().flush()
+        val id = WebHistory.videoId(url) ?: return
+        // YouTube swaps the page's title a moment after its address.
+        web.postDelayed({
+            if (!isShowing || WebHistory.videoId(web.url) != id) return@postDelayed
+            val title = web.title.orEmpty().removeSuffix(" - YouTube").trim()
+            if (title.isNotEmpty() && title != "YouTube") WebHistory.add(context, WebHistory.Video(id, title))
+        }, 3000)
+    }
+
+    private fun toggleHistory() {
+        if (history.visibility == View.VISIBLE) { history.visibility = View.GONE; return }
+        setKeyboard(false)
+        val videos = WebHistory.videos(context)
+        history.removeAllViews()
+        history.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            if (videos.isEmpty()) addView(row(Lang.text(context, R.string.web_history_empty), "#090D16") {})
+            for (video in videos) addView(row(video.title, "#1F2C44") { load(video.url) })
+            if (videos.isNotEmpty()) addView(row(Lang.text(context, R.string.web_history_clear), "#090D16") {
+                WebHistory.clear(context)
+                history.visibility = View.GONE
+            })
+        })
+        history.scrollTo(0, 0)
+        history.visibility = View.VISIBLE
+    }
+
+    private fun row(label: String, color: String, onClick: () -> Unit) = chip(label, color, onClick).apply {
+        textSize = 19f
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        setPadding(dp(18), dp(13), dp(18), dp(13))
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
+    }
 
     /** The car screen has no keyboard, so the phone types into the field that was tapped on it. */
     fun type(text: String) = run(PageScripts.insert(text))
@@ -237,8 +311,11 @@ class CarWebPresentation(
             setPadding(dp(8), dp(4), dp(8), dp(4))
             addView(chip("Android Auto", "#2563EB") { onOpenAa() })
             addView(chip("⌨", "#1F2C44") { setKeyboard(keyboard.visibility != View.VISIBLE) })
-            addView(chip(Lang.text(context, R.string.web_back), "#1F2C44") { if (web.canGoBack()) web.goBack() })
-            for (site in CarWeb.Site.values()) addView(chip(site.label, "#172338") { web.loadUrl(site.url) })
+            addView(chip(Lang.text(context, R.string.web_back), "#1F2C44") {
+                if (history.visibility == View.VISIBLE) history.visibility = View.GONE else if (web.canGoBack()) web.goBack()
+            })
+            addView(chip(Lang.text(context, R.string.web_history), "#1F2C44") { toggleHistory() })
+            for (site in CarWeb.Site.values()) addView(chip(site.label, "#172338") { load(site.url) })
         })
     }
 

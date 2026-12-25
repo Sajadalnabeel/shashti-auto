@@ -239,7 +239,7 @@ class AaCarPresentation(
 
     private var placeButton = {}
     private var slotStep = 4
-    private var seenStep = 4
+    private var higherSeen = 0
 
     /** Taller screens fit more icons in the side bar; keep to the first free place above them. */
     private fun watchSideBar(video: SurfaceView) {
@@ -249,9 +249,12 @@ class AaCarPresentation(
         val top = heightMargin / 2
         grab(video, android.graphics.Rect(left, top, left + (2 * BAR_CENTRE_DP * dp).toInt(), videoHeight - top)) { bar ->
             val step = bar?.let { freeStep(it, dp) }
-            // Twice the same, so a passing pop-up doesn't move the button.
-            if (step != null && step == seenStep && step != slotStep) { slotStep = step; placeButton() }
-            if (step != null) seenStep = step
+            // Only ever up, and only for an icon that stays: the button must not wander while driving.
+            if (step != null && step > slotStep) {
+                if (++higherSeen >= 3) { slotStep = step; higherSeen = 0; placeButton() }
+            } else if (step != null) {
+                higherSeen = 0
+            }
             if (isShowing) video.postDelayed({ watchSideBar(video) }, 4000)
         }
     }
@@ -393,24 +396,24 @@ class AaCarPresentation(
          * Side bar measures in Android Auto's own dp, from photos of the Azkarra's screen. The buttons this app drew
          * at known sizes in those photos give the scale, and put the screen at about 1920x650.
          */
-        const val BAR_ICON_DP = 54f
+        const val BAR_ICON_DP = 52f
         private const val BAR_CENTRE_DP = 38f
         private const val BAR_STEP_DP = 67.5f
         private const val BAR_BOTTOM_DP = 48.5f
         private const val BAR_CORNER_HALF_DP = 22f
-        /** Seen on the car: one full step up touches the clock. */
-        private const val SLOT_LOWER_DP = 4.5f
+        /** One full step up would cover the unread dot that sits under the clock; this lands between it and the icon below. */
+        private const val SLOT_LOWER_DP = 12.5f
         private const val STATUS_DP = 74f
 
-        /** [step] icons above the app list icon; negative when the bar is full. */
+        /** [step] icons above the app list icon. */
         fun barSlot(width: Int, height: Int, aaDp: Float, step: Int = 4): Pair<Float, Float> {
             val y = height - (BAR_BOTTOM_DP + step * BAR_STEP_DP - SLOT_LOWER_DP) * aaDp
             // No free slot, as with the large interface: the right edge covers the least.
-            return if (step < 0 || y < (STATUS_DP + BAR_ICON_DP / 2) * aaDp) width - BAR_ICON_DP * 0.65f * aaDp to height / 2f
+            return if (y < (STATUS_DP + BAR_ICON_DP / 2) * aaDp) width - BAR_ICON_DP * 0.65f * aaDp to height / 2f
             else BAR_CENTRE_DP * aaDp to y
         }
 
-        /** First free place in a picture of the side bar, -1 when full, null when the bar isn't showing. */
+        /** First place without an icon in a picture of the side bar; null when there is none, or the bar isn't showing. */
         fun freeStep(bar: android.graphics.Bitmap, dp: Float): Int? {
             val half = (BAR_CORNER_HALF_DP * dp).toInt()
             val cx = (BAR_CENTRE_DP * dp).toInt()
@@ -422,16 +425,17 @@ class AaCarPresentation(
             var step = 4
             while (true) {
                 val y = bar.height - ((BAR_BOTTOM_DP + step * BAR_STEP_DP - SLOT_LOWER_DP) * dp).toInt()
-                if (y < (STATUS_DP + BAR_ICON_DP / 2) * dp) return -1
-                val place = at(y) ?: return -1
-                if (isDark(place)) return step
+                if (y < (STATUS_DP + BAR_ICON_DP / 2) * dp) return null
+                val place = at(y) ?: return null
+                if (!hasIcon(place)) return step
                 step++
             }
         }
 
-        private fun isDark(b: android.graphics.Bitmap): Boolean {
+        /** An icon's disc fills most of its place. The grey status box and its unread dot stay below these limits. */
+        private fun hasIcon(b: android.graphics.Bitmap): Boolean {
             val px = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
-            return px.none { (it shr 16 and 255) + (it shr 8 and 255) + (it and 255) > 3 * 70 }
+            return px.count { (it shr 16 and 255) + (it shr 8 and 255) + (it and 255) > 3 * 100 } > px.size / 4
         }
     }
 

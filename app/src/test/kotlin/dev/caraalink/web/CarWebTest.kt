@@ -23,6 +23,14 @@ class CarWebTest {
         assertEquals("${PageScripts.BACKSPACE};${PageScripts.BACKSPACE};" + PageScripts.insert("a"), q.take())
     }
 
+    @Test fun `only Google's own sites may listen`() {
+        assertTrue(CarWeb.mayUseMicrophone("https", "m.youtube.com"))
+        assertTrue(CarWeb.mayUseMicrophone("https", "www.google.com"))
+        assertFalse(CarWeb.mayUseMicrophone("https", "notyoutube.com"))
+        assertFalse(CarWeb.mayUseMicrophone("https", "youtube.com.evil.net"))
+        assertFalse(CarWeb.mayUseMicrophone("http", "m.youtube.com"))
+    }
+
     @Test fun `addresses open and words search`() {
         assertEquals("https://example.com/a", CarWeb.addressFor(" example.com/a "))
         assertEquals("https://example.com", CarWeb.addressFor("http://example.com"))

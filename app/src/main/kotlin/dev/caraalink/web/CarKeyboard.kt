@@ -24,11 +24,13 @@ class CarKeyboard(
     private val onBackspace: () -> Unit,
     private val onEnter: () -> Unit,
     private val onHide: () -> Unit,
+    /** Speech in this language, as a tag such as ar-IQ; null leaves the key out. */
+    private val onVoice: ((language: String) -> Unit)? = null,
 ) : LinearLayout(context) {
 
-    enum class Layer(val rows: List<String>, val label: String = "") {
-        ARABIC(listOf("ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظذأإ"), "عربي"),
-        ENGLISH(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"), "English"),
+    enum class Layer(val rows: List<String>, val label: String = "", val speech: String? = null) {
+        ARABIC(listOf("ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظذأإ"), "عربي", "ar-IQ"),
+        ENGLISH(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"), "English", "en-US"),
         /** Sorani in the usual computer order, which runs left to right, with the second letters beside the first. */
         KURDISH(listOf("قوەرڕتیێئحۆپ", "اسشدفگغهژکلڵع", "زخجچڤبنم"), "کوردی"),
         NUMBERS(listOf("1234567890", "@#%&*-+()/", "_=:;!?\"'")),
@@ -95,6 +97,8 @@ class CarKeyboard(
                 post { build() }
             })
             addView(key(comma(), 0.8f, KEY) { onText(comma()) })
+            val speech = letters.speech
+            if (speech != null && onVoice != null) addView(key("🎤", 1.2f, SPECIAL) { onVoice.invoke(speech) })
             addView(key(" ", 5f, KEY) { onText(" ") }.apply { contentDescription = "space" })
             addView(key(".", 0.8f, KEY) { onText(".") })
             addView(key("⏎", 1.7f, ACTIVE, onEnter))
