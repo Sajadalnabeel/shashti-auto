@@ -173,6 +173,7 @@ class WebPanel(
         override fun run() {
             guard.onTick(android.os.SystemClock.elapsedRealtime())
             applyGuard()
+            showPlaying()
             root.postDelayed(this, 1000)
         }
     }
@@ -313,7 +314,7 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
-        if (covered && !was) { setKeyboard(false); showSong() }
+        if (covered && !was) { setKeyboard(false); showSong(); showPlaying() }
         if (!covered && was) voice.stop()
     }
 
@@ -331,6 +332,10 @@ class WebPanel(
         } else {
             cover.showSong(id, videos.firstOrNull { it.id == id }?.title ?: pageTitle(), note, recent)
         }
+    }
+
+    private fun showPlaying() {
+        if (cover.visibility == View.VISIBLE) web.evaluateJavascript(PageScripts.IS_PLAYING) { if (isShowing) cover.setPlaying(it == "true") }
     }
 
     private fun pageTitle() = web.title.orEmpty().removeSuffix(" - YouTube").trim()
@@ -371,13 +376,14 @@ class WebPanel(
         addView(LinearLayout(context).apply {
             setPadding(dp(8), dp(4), dp(8), dp(4))
             if (beside) {
-                addView(chip("✕", "#2563EB") { onOpenAa() })
-                addView(chip("⛶", "#1F2C44") { onResize() })
+                addView(chip("", "#2563EB") { onOpenAa() }.apply { setIconText(context, R.drawable.ic_car_close, R.string.car_close) })
+                addView(chip("", "#1F2C44") { onResize() }.apply { setIconText(context, R.drawable.ic_car_full, R.string.car_full) })
             } else {
                 addView(chip("Android Auto", "#2563EB") { onOpenAa() })
                 addView(chip(Lang.text(context, R.string.web_beside), "#1F2C44") { onResize() })
             }
-            addView(chip("⌨", "#1F2C44") { setKeyboard(keyboard.visibility != View.VISIBLE) })
+            addView(chip("", "#1F2C44") { setKeyboard(keyboard.visibility != View.VISIBLE) }
+                .apply { setIconText(context, R.drawable.ic_car_keyboard, R.string.car_keyboard) })
             addView(chip(Lang.text(context, R.string.web_back), "#1F2C44") {
                 if (history.visibility == View.VISIBLE) history.visibility = View.GONE else if (web.canGoBack()) web.goBack()
             })

@@ -31,6 +31,8 @@ object PageScripts {
         "var go=e.dispatchEvent(new KeyboardEvent('keydown',o));e.dispatchEvent(new KeyboardEvent('keyup',o));" +
         "if(go&&e.form){if(e.form.requestSubmit)e.form.requestSubmit();else e.form.submit()}})()"
 
+    const val IS_PLAYING = "[].slice.call(document.querySelectorAll('video,audio')).some(function(x){return !x.paused&&!x.ended})"
+
     const val PLAY_PAUSE = "(function(){${MEDIA}if(v){if(v.paused)v.play();else v.pause()}})()"
 
     /** So the song doesn't talk over the driver. */

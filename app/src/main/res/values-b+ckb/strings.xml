@@ -187,4 +187,11 @@
         <item>گۆرانی منداڵان</item>
     </string-array>
     <string name="web_beside">لە تەنیشت نەخشە</string>
+    <string name="car_previous">پێشوو</string>
+    <string name="car_next">دواتر</string>
+    <string name="car_play">لێدان</string>
+    <string name="car_pause">وەستان</string>
+    <string name="car_close">داخستن</string>
+    <string name="car_full">پڕ شاشە</string>
+    <string name="car_keyboard">کیبۆرد</string>
 </resources>

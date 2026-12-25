@@ -189,4 +189,11 @@
         <item>Kids songs</item>
     </string-array>
     <string name="web_beside">Beside the map</string>
+    <string name="car_previous">Previous</string>
+    <string name="car_next">Next</string>
+    <string name="car_play">Play</string>
+    <string name="car_pause">Pause</string>
+    <string name="car_close">Close</string>
+    <string name="car_full">Full screen</string>
+    <string name="car_keyboard">Keyboard</string>
 </resources>

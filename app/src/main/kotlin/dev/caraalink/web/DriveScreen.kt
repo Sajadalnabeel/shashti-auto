@@ -47,6 +47,12 @@ class DriveScreen(
     private val controls = LinearLayout(context)
     private val choices = LinearLayout(context).apply { orientation = VERTICAL }
     private var artId: String? = null
+    private var playing = false
+    private val playPause = button("", "#2563EB") {
+        // Answers at once; the page confirms within a second.
+        setPlaying(!playing)
+        onPlayPause()
+    }.apply { textSize = 20f }
 
     init {
         orientation = VERTICAL
@@ -54,6 +60,7 @@ class DriveScreen(
         if (narrow) setPadding(dp(8), dp(12), dp(8), dp(10)) else setPadding(dp(24), dp(20), dp(24), dp(16))
         // Swallows touches meant for the page underneath.
         isClickable = true
+        setPlaying(false)
         addView(player.apply {
             addView(art, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 4f))
             addView(LinearLayout(context).apply {
@@ -64,13 +71,16 @@ class DriveScreen(
                 addView(note, wide().apply { topMargin = dp(6) })
                 addView(controls.apply {
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
-                    addView(button("⏮", "#1F2C44", onPrevious))
-                    addView(button("⏯", "#2563EB", onPlayPause))
-                    addView(button("⏭", "#1F2C44", onNext))
+                    addView(button("", "#1F2C44", onPrevious).apply { textSize = 20f; setIconText(context, R.drawable.ic_car_previous, R.string.car_previous) })
+                    addView(playPause)
+                    addView(button("", "#1F2C44", onNext).apply { textSize = 20f; setIconText(context, R.drawable.ic_car_next, R.string.car_next) })
                 }, wide().apply { topMargin = dp(18) })
                 addView(LinearLayout(context).apply {
-                    addView(button("🎤  " + Lang.text(context, R.string.drive_voice), "#1F2C44", onVoice).apply { textSize = 19f })
-                    addView(button(if (narrow) "✕" else "Android Auto", "#1F2C44", onOpenAa).apply { textSize = 19f })
+                    addView(button("", "#1F2C44", onVoice).apply { textSize = 18f; setIconText(context, R.drawable.ic_car_mic, R.string.drive_voice) })
+                    addView(button("Android Auto", "#1F2C44", onOpenAa).apply {
+                        textSize = 18f
+                        if (narrow) setIconText(context, R.drawable.ic_car_close, R.string.car_close)
+                    })
                 }, wide().apply { topMargin = dp(4) })
             }, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 6f))
         }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -119,6 +129,13 @@ class DriveScreen(
                 layoutParams.height = height ?: ViewGroup.LayoutParams.MATCH_PARENT
             })
         }, if (height == null) LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f) else wide())
+    }
+
+    /** The button says what a press will do. */
+    fun setPlaying(now: Boolean) {
+        if (now == playing && playPause.text.isNotEmpty()) return
+        playing = now
+        playPause.setIconText(context, if (now) R.drawable.ic_car_pause else R.drawable.ic_car_play, if (now) R.string.car_pause else R.string.car_play)
     }
 
     fun message(text: String) { note.text = text }
