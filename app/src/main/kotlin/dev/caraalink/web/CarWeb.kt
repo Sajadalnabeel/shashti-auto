@@ -34,7 +34,9 @@ object CarWeb {
             text.startsWith("https://", ignoreCase = true) -> text
             text.startsWith("http://", ignoreCase = true) -> "https://" + text.substring(7)
             ' ' !in text && Regex("[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(/.*)?").matches(text) -> "https://$text"
-            else -> "https://m.youtube.com/results?search_query=" + java.net.URLEncoder.encode(text, "UTF-8")
+            else -> searchFor(text)
         }
     }
+
+    fun searchFor(words: String) = "https://m.youtube.com/results?search_query=" + java.net.URLEncoder.encode(words.trim(), "UTF-8")
 }

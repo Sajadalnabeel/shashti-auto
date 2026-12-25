@@ -128,8 +128,8 @@
     <string name="web_type_hint">بۆ پڕکردنەوەی خانەیەک: لەسەر شاشەی ئۆتۆمبێلەکە پەنجەی پێدا بنێ، لێرە بنووسە، پاشان «لەسەر شاشەکە بنووسە».</string>
     <string name="web_return">گەڕانەوە بۆ Android Auto</string>
     <string name="web_back">گەڕانەوە</string>
-    <string name="web_moving">دەنگ بەردەوامە. وێنەکە لە کاتی جووڵەی ئۆتۆمبێلدا شاراوەیە</string>
-    <string name="web_needs_gps">دەنگ بەردەوامە. بۆ بینینی وێنەکە لە کاتی وەستاندا، شوێنی وردی مۆبایلەکە چالاک بکە</string>
+    <string name="web_moving">ڤیدیۆکە کاتێک دەوەستیت دەگەڕێتەوە</string>
+    <string name="web_needs_gps">دەنگ بەردەوامە. بۆ بینینی ڤیدیۆ لە کاتی وەستاندا، شوێنی وردی مۆبایلەکە چالاک بکە</string>
     <string name="about_licenses">مۆڵەتەکان</string>
     <string name="sharp_title">ڕوونی وێنە</string>
     <string name="sharp_1080">ڕوون 1080</string>
@@ -174,4 +174,6 @@
     <string name="web_history_clear">سڕینەوەی مێژوو</string>
     <string name="web_voice_listening">ئێستا قسە بکە…</string>
     <string name="web_voice_failed">باش نەبیسترا. 🎤 دابگرە و دووبارە هەوڵ بدەرەوە</string>
+    <string name="drive_voice">بە دەنگ داوای گۆرانی بکە</string>
+    <string name="drive_not_found">گۆرانییەکە نەدۆزرایەوە. دووبارە هەوڵ بدەرەوە</string>
 </resources>

@@ -153,8 +153,8 @@
     <string name="web_type_hint">لتعبئة خانة في الصفحة: المسها على شاشة السيارة، واكتب هنا، ثم اضغط «اكتب بالسيارة».</string>
     <string name="web_return">الرجوع إلى Android Auto</string>
     <string name="web_back">رجوع</string>
-    <string name="web_moving">الصوت مستمر. الصورة مخفية أثناء حركة السيارة</string>
-    <string name="web_needs_gps">الصوت مستمر. لرؤية الصورة والسيارة متوقفة، فعّل الموقع الدقيق في الهاتف</string>
+    <string name="web_moving">الفيديو يرجع عند التوقف</string>
+    <string name="web_needs_gps">الصوت مستمر. لرؤية الفيديو والسيارة متوقفة، فعّل الموقع الدقيق في الهاتف</string>
     <string name="about_licenses">التراخيص</string>
     <string name="sharp_title">وضوح الصورة</string>
     <string name="sharp_1080">واضح 1080</string>
@@ -173,4 +173,6 @@
     <string name="web_history_clear">مسح السجل</string>
     <string name="web_voice_listening">تكلّم الآن…</string>
     <string name="web_voice_failed">لم أسمعك جيدًا. اضغط 🎤 وحاول مرة أخرى</string>
+    <string name="drive_voice">اطلب أغنية بصوتك</string>
+    <string name="drive_not_found">لم أجد الأغنية. حاول مرة أخرى</string>
 </resources>

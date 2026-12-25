@@ -36,6 +36,12 @@ object PageScripts {
     /** So the song doesn't talk over the driver. */
     const val PAUSE = "(function(){${MEDIA}if(v)v.pause()})()"
 
-    /** Ends the current track, so the site moves on to its next one. */
-    const val NEXT = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"
+    const val PLAY = "(function(){${MEDIA}if(v){v.muted=false;v.play()}})()"
+
+    /** Ends the current track, so sites without a video list move on by themselves. */
+    const val SKIP_TO_END = "(function(){${MEDIA}if(v&&isFinite(v.duration))v.currentTime=v.duration})()"
+
+    /** The id of the first YouTube video linked from the page that isn't in [except]; empty when none is there yet. */
+    fun firstVideo(except: Collection<String>) = "(function(x){var a=document.querySelectorAll('a[href*=\"/watch?\"]');" +
+        "for(var i=0;i<a.length;i++){var m=/[?&]v=([\\w-]{6,20})/.exec(a[i].href);if(m&&x.indexOf(m[1])<0)return m[1]}return ''})(${org.json.JSONArray(except.toList())})"
 }

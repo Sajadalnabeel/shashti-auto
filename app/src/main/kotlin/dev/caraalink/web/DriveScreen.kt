@@ -1,0 +1,122 @@
+package dev.caraalink.web
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import dev.caraalink.R
+import dev.caraalink.settings.Lang
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** What the car shows instead of a moving picture while driving: the song, big buttons and the songs before it. */
+@SuppressLint("ViewConstructor")
+class DriveScreen(
+    context: Context,
+    onPrevious: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onVoice: () -> Unit,
+    onOpenAa: () -> Unit,
+    private val onPlay: (WebHistory.Video) -> Unit,
+) : LinearLayout(context) {
+
+    private val art = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        background = GradientDrawable().apply { setColor(Color.parseColor("#1F2C44")); cornerRadius = dp(18).toFloat() }
+        clipToOutline = true
+    }
+    private val title = label(27f, Color.WHITE).apply { maxLines = 2 }
+    private val note = label(16f, Color.parseColor("#8FA3C0")).apply { maxLines = 2 }
+    private val recent = LinearLayout(context)
+    private var artId: String? = null
+
+    init {
+        orientation = VERTICAL
+        setBackgroundColor(Color.parseColor("#090D16"))
+        setPadding(dp(24), dp(20), dp(24), dp(16))
+        // Swallows touches meant for the page underneath.
+        isClickable = true
+        addView(LinearLayout(context).apply {
+            addView(art, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 4f))
+            addView(LinearLayout(context).apply {
+                orientation = VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(20), 0, dp(20), 0)
+                addView(title)
+                addView(note, wide().apply { topMargin = dp(6) })
+                addView(LinearLayout(context).apply {
+                    layoutDirection = View.LAYOUT_DIRECTION_LTR
+                    addView(button("⏮", "#1F2C44", onPrevious))
+                    addView(button("⏯", "#2563EB", onPlayPause))
+                    addView(button("⏭", "#1F2C44", onNext))
+                }, wide().apply { topMargin = dp(18) })
+                addView(LinearLayout(context).apply {
+                    addView(button("🎤  " + Lang.text(context, R.string.drive_voice), "#1F2C44", onVoice).apply { textSize = 19f })
+                    addView(button("Android Auto", "#1F2C44", onOpenAa).apply { textSize = 19f })
+                }, wide().apply { topMargin = dp(4) })
+            }, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 6f))
+        }, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        addView(recent, wide().apply { topMargin = dp(14) })
+    }
+
+    /** [others] are the songs played before this one, newest first. */
+    fun show(videoId: String?, name: String, message: String, others: List<WebHistory.Video>) {
+        title.text = name
+        note.text = message
+        recent.removeAllViews()
+        for (video in others.take(3)) recent.addView(button(video.title, "#111B2E") { onPlay(video) }.apply { textSize = 16f })
+        if (videoId != artId) {
+            artId = videoId
+            art.setImageBitmap(null)
+            if (videoId != null) loadArt(videoId)
+        }
+    }
+
+    fun message(text: String) { note.text = text }
+
+    /** The still picture YouTube shows in its own lists. */
+    private fun loadArt(id: String) = Thread({
+        val picture: Bitmap? = runCatching {
+            val c = URL("https://i.ytimg.com/vi/$id/hqdefault.jpg").openConnection() as HttpURLConnection
+            c.connectTimeout = 5000
+            c.readTimeout = 5000
+            try { c.inputStream.use(BitmapFactory::decodeStream) } finally { c.disconnect() }
+        }.getOrNull()
+        post { if (artId == id) art.setImageBitmap(picture) }
+    }, "DriveArt").start()
+
+    private fun label(size: Float, color: Int) = TextView(context).apply {
+        textSize = size
+        setTextColor(color)
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        ellipsize = TextUtils.TruncateAt.END
+        layoutParams = wide()
+    }
+
+    private fun button(text: String, color: String, onClick: () -> Unit) = label(30f, Color.WHITE).apply {
+        this.text = text
+        maxLines = 1
+        setPadding(dp(12), 0, dp(12), 0)
+        background = GradientDrawable().apply { setColor(Color.parseColor(color)); cornerRadius = dp(18).toFloat() }
+        layoutParams = LayoutParams(0, dp(66), 1f).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun wide() = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+}

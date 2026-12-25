@@ -42,8 +42,7 @@ class CarWebPresentation(
 ) : Presentation(context, display) {
 
     private lateinit var web: WebView
-    private lateinit var cover: View
-    private lateinit var coverText: TextView
+    private lateinit var cover: DriveScreen
     private lateinit var keyboard: CarKeyboard
     private lateinit var history: android.widget.ScrollView
     private lateinit var root: FrameLayout
@@ -127,30 +126,23 @@ class CarWebPresentation(
                 voice.start(language)
             },
         ).apply { visibility = View.GONE }
-        coverText = TextView(context).apply {
-            textSize = 24f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-        }
         history = android.widget.ScrollView(context).apply {
             setBackgroundColor(Color.parseColor("#090D16"))
             visibility = View.GONE
         }
-        cover = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#090D16"))
-            isClickable = true
-            addView(coverText)
-            addView(LinearLayout(context).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, dp(28), 0, 0)
-                addView(big("⏯", "#2563EB") { run(PageScripts.PLAY_PAUSE) })
-                addView(big("⏭", "#1F2C44") { run(PageScripts.NEXT) })
-                addView(big("Android Auto", "#1F2C44") { onOpenAa() })
-            })
-        }
+        cover = DriveScreen(
+            context,
+            onPrevious = { if (web.canGoBack()) { web.goBack(); playSoon() } },
+            onPlayPause = { run(PageScripts.PLAY_PAUSE) },
+            onNext = ::playNext,
+            onVoice = {
+                run(PageScripts.PAUSE)
+                cover.message(Lang.text(context, R.string.web_voice_listening))
+                voice.start(if (Lang.current(context) == Lang.ENGLISH) "en-US" else "ar-IQ")
+            },
+            onOpenAa = onOpenAa,
+            onPlay = { load(it.url); playSoon() },
+        )
         root = FrameLayout(context).apply {
             setBackgroundColor(Color.BLACK)
             addView(LinearLayout(context).apply {
@@ -213,11 +205,17 @@ class CarWebPresentation(
     private val voice by lazy {
         VoiceTyping(
             context,
-            onPartial = { if (isShowing) keyboard.showTyped(it) },
-            onResult = { if (isShowing) { queue.type(it); typed.append(it); typedChanged() } },
-            onFailed = { if (isShowing) keyboard.showTyped(Lang.text(context, R.string.web_voice_failed)) },
+            onPartial = { if (isShowing) voiceNote(it) },
+            onResult = {
+                if (!isShowing) Unit
+                else if (cover.visibility == View.VISIBLE) playSpoken(it)
+                else { queue.type(it); typed.append(it); typedChanged() }
+            },
+            onFailed = { if (isShowing) voiceNote(Lang.text(context, R.string.web_voice_failed)) },
         )
     }
+
+    private fun voiceNote(text: String) = if (cover.visibility == View.VISIBLE) cover.message(text) else keyboard.showTyped(text)
 
     private val queue = TypingQueue()
     private val typed = StringBuilder()
@@ -249,12 +247,14 @@ class CarWebPresentation(
         onUrl(url)
         WebHistory.setLastUrl(context, url)
         CookieManager.getInstance().flush()
+        if (cover.visibility == View.VISIBLE) showSong()
         val id = WebHistory.videoId(url) ?: return
         // YouTube swaps the page's title a moment after its address.
         web.postDelayed({
             if (!isShowing || WebHistory.videoId(web.url) != id) return@postDelayed
-            val title = web.title.orEmpty().removeSuffix(" - YouTube").trim()
+            val title = pageTitle()
             if (title.isNotEmpty() && title != "YouTube") WebHistory.add(context, WebHistory.Video(id, title))
+            if (cover.visibility == View.VISIBLE) showSong()
         }, 3000)
     }
 
@@ -294,14 +294,51 @@ class CarWebPresentation(
     private fun applyGuard() {
         val gps = hasLocation() && context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
         val covered = !gps || guard.moving
-        coverText.text = Lang.text(context, if (gps) R.string.web_moving else R.string.web_needs_gps)
+        val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
-        if (covered) setKeyboard(false)
+        if (covered && !was) { setKeyboard(false); showSong() }
+        if (!covered && was) voice.stop()
     }
 
-    private fun big(label: String, color: String, onClick: () -> Unit) = chip(label, color, onClick).apply {
-        textSize = 26f
-        setPadding(dp(30), dp(16), dp(30), dp(16))
+    /** Puts the current page on the driving screen. */
+    private fun showSong() {
+        val id = WebHistory.videoId(web.url)
+        val videos = WebHistory.videos(context)
+        val name = videos.firstOrNull { it.id == id }?.title ?: pageTitle()
+        val gps = hasLocation() && context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
+        cover.show(id, name, Lang.text(context, if (gps) R.string.web_moving else R.string.web_needs_gps), videos.filter { it.id != id })
+    }
+
+    private fun pageTitle() = web.title.orEmpty().removeSuffix(" - YouTube").trim()
+
+    private fun playNext() {
+        val id = WebHistory.videoId(web.url)
+        if (id == null) { run(PageScripts.SKIP_TO_END); return }
+        openFirstVideo(WebHistory.videos(context).take(10).map { it.id } + id, tries = 4) { run(PageScripts.SKIP_TO_END) }
+    }
+
+    /** Results load a while after the page, so look a few times. */
+    private fun openFirstVideo(except: List<String>, tries: Int, otherwise: () -> Unit) {
+        if (!isShowing) return
+        web.evaluateJavascript(PageScripts.firstVideo(except)) { answer ->
+            val id = answer?.trim('"').orEmpty()
+            when {
+                WebHistory.videoId("https://m.youtube.com/watch?v=$id") != null -> { load("https://m.youtube.com/watch?v=$id"); playSoon() }
+                tries > 1 -> web.postDelayed({ openFirstVideo(except, tries - 1, otherwise) }, 800)
+                else -> otherwise()
+            }
+        }
+    }
+
+    private fun playSoon() {
+        for (wait in longArrayOf(2500, 5000)) web.postDelayed({ if (isShowing) run(PageScripts.PLAY) }, wait)
+    }
+
+    /** Asked for by voice on the driving screen: search, then play the first result. */
+    private fun playSpoken(words: String) {
+        cover.message(words)
+        load(CarWeb.searchFor(words))
+        web.postDelayed({ openFirstVideo(emptyList(), tries = 12) { cover.message(Lang.text(context, R.string.drive_not_found)) } }, 1500)
     }
 
     private fun bar() = HorizontalScrollView(context).apply {

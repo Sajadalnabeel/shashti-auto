@@ -156,8 +156,8 @@
     <string name="web_type_hint">To fill in a field on the car page: tap it on the car screen, write here, then Type on car.</string>
     <string name="web_return">Back to Android Auto</string>
     <string name="web_back">Back</string>
-    <string name="web_moving">Sound keeps playing. The picture is hidden while the car moves</string>
-    <string name="web_needs_gps">Sound keeps playing. To see the picture while parked, turn on precise location on the phone</string>
+    <string name="web_moving">Picture returns when you stop</string>
+    <string name="web_needs_gps">Sound keeps playing. To see video while parked, turn on precise location on the phone</string>
     <string name="about_licenses">Licenses</string>
     <string name="sharp_title">Picture sharpness</string>
     <string name="sharp_1080">Sharp 1080</string>
@@ -176,4 +176,6 @@
     <string name="web_history_clear">Clear history</string>
     <string name="web_voice_listening">Speak now…</string>
     <string name="web_voice_failed">Didn\'t catch that. Tap 🎤 and try again</string>
+    <string name="drive_voice">Ask for a song</string>
+    <string name="drive_not_found">No song found. Try again</string>
 </resources>
