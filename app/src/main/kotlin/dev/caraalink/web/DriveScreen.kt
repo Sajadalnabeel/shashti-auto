@@ -30,6 +30,7 @@ class DriveScreen(
     onNext: () -> Unit,
     onVoice: () -> Unit,
     onOpenAa: () -> Unit,
+    onResize: () -> Unit,
     /** Beside Android Auto: no picture, fewer and larger choices. */
     private val narrow: Boolean = false,
 ) : LinearLayout(context) {
@@ -76,10 +77,14 @@ class DriveScreen(
                     addView(button("", "#1F2C44", onNext).apply { textSize = 20f; setIconText(context, R.drawable.ic_car_next, R.string.car_next) })
                 }, wide().apply { topMargin = dp(18) })
                 addView(LinearLayout(context).apply {
-                    addView(button("", "#1F2C44", onVoice).apply { textSize = 18f; setIconText(context, R.drawable.ic_car_mic, R.string.drive_voice) })
-                    addView(button("Android Auto", "#1F2C44", onOpenAa).apply {
+                    addView(button("", "#1F2C44", onVoice).apply { textSize = if (narrow) 15f else 18f; setIconText(context, R.drawable.ic_car_mic, R.string.drive_voice) })
+                    addView(button("", "#1F2C44", onResize).apply {
                         textSize = 18f
-                        if (narrow) setIconText(context, R.drawable.ic_car_close, R.string.car_close)
+                        if (narrow) setIconText(context, R.drawable.ic_car_full, R.string.car_full) else setIconText(context, R.drawable.ic_car_half, R.string.web_beside)
+                    })
+                    addView(button("", "#1F2C44", onOpenAa).apply {
+                        textSize = 18f
+                        setIconText(context, R.drawable.ic_car_close, R.string.car_close)
                     })
                 }, wide().apply { topMargin = dp(4) })
             }, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 6f))

@@ -185,7 +185,7 @@
         <item>قرآن كريم</item>
         <item>أغاني أطفال</item>
     </string-array>
-    <string name="web_beside">بجانب الخريطة</string>
+    <string name="web_beside">نصف شاشة</string>
     <string name="car_previous">السابق</string>
     <string name="car_next">التالي</string>
     <string name="car_play">تشغيل</string>

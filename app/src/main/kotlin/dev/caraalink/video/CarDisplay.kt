@@ -1,5 +1,10 @@
 package dev.caraalink.video
 
+import dev.caraalink.web.WebPanel
+import dev.caraalink.web.CarWeb
+import android.widget.FrameLayout
+import android.view.ViewGroup
+import android.view.Gravity
 import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -23,7 +28,7 @@ class CarDisplay(
     private val onOpenAa: () -> Unit,
     private val onOpenWeb: () -> Unit,
 ) {
-    enum class Mode { STATUS, AA, WEB }
+    enum class Mode { STATUS, AA }
 
     private val main = Handler(Looper.getMainLooper())
     private val logger = DiagnosticLogger(context, "car-display")
@@ -39,6 +44,8 @@ class CarDisplay(
 
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
     fun attach(surface: Surface, w: Int, h: Int) = main.post {
+        if (w != width) besideWidth = (w * (1 - MAP_SHARE)).toInt()
+        width = w
         val dpi = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
         val existing = carDisplay
         if (existing == null) {
@@ -83,31 +90,85 @@ class CarDisplay(
         showCurrent()
     }
 
-    /** Web pages instead of Android Auto. Counts as Closed, so nothing reopens Android Auto on its own. */
-    fun showWeb(url: String) = main.post {
-        val open = presentation as? dev.caraalink.web.CarWebPresentation
-        if (mode == Mode.WEB && open != null) { open.load(url); return@post }
-        webUrl = url
-        beside = false
-        screen = CarScreen.CLOSED
-        mode = Mode.WEB
-        showCurrent()
+    // --- the web page ---
+
+    /**
+     * One page above whatever is on screen, on all of it or on the right. It outlives the screens below, so changing
+     * its size, or Android Auto starting again, never starts the song over.
+     */
+    private var web: WebPanel? = null
+    private var typing = false
+    private var width = 0
+    private var besideWidth = 0
+
+    fun openWeb(url: String?, beside: Boolean) {
+        if (url != null) CarWeb.lastUrl = url
+        val open = web
+        if (open != null) { if (url != null) open.load(url); return }
+        val display = carDisplay?.display ?: return
+        web = WebPanel(
+            context.createDisplayContext(display), CarWeb.lastUrl, beside,
+            onUrl = { CarWeb.lastUrl = it },
+            onOpenAa = {
+                removeWeb()
+                if (mode == Mode.STATUS && screen == CarScreen.CLOSED) onOpenAa()
+            },
+            onResize = ::resizeWeb,
+            // Keys need the room; the map is back as soon as the typing is done.
+            onKeyboard = { shown -> typing = shown; sizeWeb() },
+        )
+        presentation?.let(::placeWeb)
+        (presentation as? AaCarPresentation)?.onWebOpened()
     }
 
-    /** Into the page beside Android Auto when there is one, else [otherwise]. */
-    fun loadBeside(url: String, otherwise: () -> Unit) = main.post {
-        if ((presentation as? AaCarPresentation)?.loadBeside(url) != true) otherwise()
+    private fun resizeWeb() {
+        val page = web ?: return
+        page.beside = !page.beside
+        sizeWeb()
+        if (!page.beside) return
+        val auto = presentation as? AaCarPresentation
+        if (auto != null) auto.onWebOpened() else if (screen == CarScreen.CLOSED) onOpenAa()
     }
 
-    fun typeOnWeb(text: String) = main.post {
-        (presentation as? dev.caraalink.web.CarWebPresentation)?.type(text)
-        (presentation as? AaCarPresentation)?.typeBeside(text)
+    /** Main thread. */
+    fun removeWeb() {
+        val page = web ?: return
+        web = null
+        typing = false
+        (page.parent as? ViewGroup)?.removeView(page)
+        page.close()
+        sizeWeb()
     }
 
-    /** A page is open beside Android Auto; outlives a rebuilt screen or a restarted session. */
-    private var beside = false
+    private fun placeWeb(on: Presentation) {
+        web?.let {
+            (it.parent as? ViewGroup)?.removeView(it)
+            on.findViewById<FrameLayout>(android.R.id.content).addView(it, FrameLayout.LayoutParams(webWidth(), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.RIGHT))
+        }
+        makeRoom(on)
+    }
 
-    private var webUrl = ""
+    private fun sizeWeb() {
+        web?.let { page -> page.layoutParams = page.layoutParams?.apply { width = webWidth() } ?: return@let }
+        presentation?.let(::makeRoom)
+    }
+
+    private fun webWidth() = if (web?.beside == true && !typing) besideWidth else ViewGroup.LayoutParams.MATCH_PARENT
+
+    /** Android Auto keeps its size, as it can't change while running; the app's own screens move over. */
+    private fun makeRoom(on: Presentation) {
+        val below = on.findViewById<FrameLayout>(android.R.id.content).getChildAt(0) ?: return
+        if (on !is CarStatusPresentation || below === web) return
+        below.layoutParams = (below.layoutParams as ViewGroup.MarginLayoutParams).apply { rightMargin = if (web?.beside == true) besideWidth else 0 }
+    }
+
+    /** From the phone: into the open page, else beside a running Android Auto, else over the whole screen. */
+    fun openPage(url: String) = main.post {
+        openWeb(url, beside = mode == Mode.AA)
+    }
+
+    fun typeOnWeb(text: String) = main.post { web?.type(text) }
+
     private var startOnAppList = false
     private var aaVideoSize: Pair<Int, Int>? = null
     private var aaMargin: Pair<Int, Int> = 0 to 0
@@ -116,17 +177,21 @@ class CarDisplay(
 
     private fun showCurrent() {
         val display = carDisplay?.display ?: return
+        // First, so the page isn't taken down with the old screen.
+        web?.let { (it.parent as? ViewGroup)?.removeView(it) }
         presentation?.dismiss()
         presentation = try {
             when {
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
-                mode == Mode.WEB -> dev.caraalink.web.CarWebPresentation(context, display, webUrl, onUrl = { webUrl = it; dev.caraalink.web.CarWeb.lastUrl = it }, onOpenAa = onOpenAa,
-                    onBeside = { beside = true; onOpenAa() })
                 else -> {
                     mode = Mode.STATUS
                     CarStatusPresentation(context, display, screen, onOpenAa, onOpenWeb)
                 }
-            }.also { it.show() }
+            }.also {
+                it.create()
+                placeWeb(it)
+                it.show()
+            }
         } catch (e: WindowManager.InvalidDisplayException) {
             logger.log("presentation failed: $e")
             null
@@ -138,9 +203,10 @@ class CarDisplay(
         val (wm, hm) = aaMargin
         return AaCarPresentation(
             context, display, w, h, wm, hm,
-            onOpenApps = onOpenWeb,
-            startBeside = beside,
-            onBeside = { beside = it },
+            onWebButton = { if (web == null) openWeb(null, beside = true) else removeWeb() },
+            onOpenPage = { openWeb(it, beside = true) },
+            webOpen = web != null,
+            onRoom = { besideWidth = it; sizeWeb() },
             startOnAppList = startOnAppList,
             onAppListOpened = { startOnAppList = false },
             onSurface = { s -> aaOnSurface?.invoke(s) },
@@ -173,9 +239,15 @@ class CarDisplay(
     fun redraw() = main.post { presentation?.window?.decorView?.invalidate() }
 
     fun release() = main.post {
+        removeWeb()
         presentation?.dismiss()
         presentation = null
         carDisplay?.release()
         carDisplay = null
+    }
+
+    private companion object {
+        /** The map's part of Android Auto's two-pane view on the Azkarra, until its real edge is found. */
+        const val MAP_SHARE = 0.61f
     }
 }

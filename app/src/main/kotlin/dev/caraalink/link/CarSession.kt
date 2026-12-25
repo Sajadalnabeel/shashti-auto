@@ -35,27 +35,30 @@ class CarSession(
     private var encoder: CarVideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
-    private val display = CarDisplay(context, onOpenAa = { openAndroidAuto() }, onOpenWeb = { showWeb(dev.caraalink.web.CarWeb.lastUrl) })
+    private val display = CarDisplay(context, onOpenAa = { openAndroidAuto() }, onOpenWeb = { openWebAlone() })
     private val webCar = object : dev.caraalink.web.CarWeb.Car {
-        override fun openPage(url: String) { display.loadBeside(url) { showWeb(url) } }
+        override fun openPage(url: String) { webOpened = true; display.openPage(url) }
         override fun typeText(text: String) { display.typeOnWeb(text) }
         override fun openAndroidAuto() = this@CarSession.openAndroidAuto()
     }
 
     private var webOpened = false
 
-    private fun showWeb(url: String) {
+    /** From the app's own screens. Counts as Closed, so nothing opens Android Auto until it is asked for. */
+    private fun openWebAlone() {
         if (released) return
         webOpened = true
         aaWatchdog.removeCallbacksAndMessages(null)
         dev.caraalink.aa.AaSessionProbe.active?.stop()
-        display.showWeb(url)
+        display.showStatus(CarScreen.CLOSED)
+        display.openWeb(null, beside = false)
     }
 
     /** The driver left Android Auto on purpose; stay on Closed until they tap to reopen. */
     private fun closeAa() {
         aaWatchdog.removeCallbacksAndMessages(null)
         dev.caraalink.aa.AaSessionProbe.active?.stop()
+        main.post { display.removeWeb() }
         display.showStatus(CarScreen.CLOSED)
     }
 

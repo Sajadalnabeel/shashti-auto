@@ -32,23 +32,41 @@ import dev.caraalink.R
 
 /**
  * Web pages on the car screen, over all of it or beside Android Auto. While the car moves the picture is covered
- * and only the sound goes on. Runs from being attached to a window until it is detached; not reusable after that.
+ * and only the sound goes on. Keeps its page and song while it is resized or moved to another window; [close] ends it.
  */
 @SuppressLint("ViewConstructor")
 class WebPanel(
     context: Context,
     startUrl: String,
     /** Beside Android Auto rather than over the whole screen. */
-    private val beside: Boolean,
+    beside: Boolean,
     private val onUrl: (String) -> Unit,
-    /** Back to Android Auto alone. */
+    /** Away with the page, back to Android Auto alone. */
     private val onOpenAa: () -> Unit,
     /** From beside to the whole screen, or the other way round. */
     private val onResize: () -> Unit,
     private val onKeyboard: (shown: Boolean) -> Unit = {},
 ) : FrameLayout(context) {
 
+    var beside = beside
+        set(value) {
+            if (field == value) return
+            field = value
+            column.removeViewAt(0)
+            column.addView(bar(), 0)
+            // The driving screen is laid out for one of the two widths.
+            val old = cover
+            cover = driveScreen().apply { visibility = old.visibility }
+            addView(cover, indexOfChild(old))
+            removeView(old)
+            if (cover.visibility == View.VISIBLE) { showSong(); cover.setPlaying(watch.playing) }
+            sizeChip.visibility = View.GONE
+        }
+
     private var isShowing = false
+    private var closed = false
+    private var playingWhenMoved = false
+    private val column = LinearLayout(context)
     private val web = WebView(context)
     private lateinit var cover: DriveScreen
     private lateinit var keyboard: CarKeyboard
@@ -78,6 +96,28 @@ class WebPanel(
         setPadding(dp(18), dp(8), dp(18), dp(8))
         background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#2563EB")); cornerRadius = dp(20).toFloat() }
         visibility = View.GONE
+    }
+    /** A video that fills the panel hides the bar, so its size button comes up at a touch. */
+    private val sizeChip = TextView(context).apply {
+        textSize = 18f
+        setTextColor(Color.WHITE)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(18), dp(12), dp(18), dp(12))
+        background = GradientDrawable().apply { setColor(Color.parseColor("#2563EB")); cornerRadius = dp(24).toFloat() }
+        visibility = View.GONE
+        setOnClickListener { visibility = View.GONE; onResize() }
+    }
+    private val hideSize = Runnable { sizeChip.visibility = View.GONE }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && fullscreen != null) {
+            if (beside) sizeChip.setIconText(context, R.drawable.ic_car_full, R.string.car_full)
+            else sizeChip.setIconText(context, R.drawable.ic_car_half, R.string.web_beside)
+            sizeChip.visibility = View.VISIBLE
+            sizeChip.removeCallbacks(hideSize)
+            sizeChip.postDelayed(hideSize, 4000)
+        }
+        return super.dispatchTouchEvent(ev)
     }
     private val hideWheel = Runnable { wheelNote.visibility = View.GONE }
     private val wheel = object : WheelControls.Player {
@@ -134,12 +174,13 @@ class WebPanel(
                     fullscreenDone = callback
                     fullAgainUntil = 0
                     web.evaluateJavascript(PageScripts.FULL_SCREEN_ID) { id -> fullId = id?.trim('"').orEmpty().takeIf { Regex("[\\w-]+").matches(it) } ?: fullId }
-                    root.addView(view, root.indexOfChild(cover), fill())
+                    root.addView(view, root.indexOfChild(sizeChip), fill())
                 }
                 override fun onHideCustomView() {
                     fullscreen?.let(root::removeView)
                     fullscreen = null
                     fullscreenDone = null
+                    sizeChip.visibility = View.GONE
                 }
             }
         }
@@ -168,7 +209,23 @@ class WebPanel(
             setBackgroundColor(Color.parseColor("#090D16"))
             visibility = View.GONE
         }
-        cover = DriveScreen(
+        cover = driveScreen()
+        setBackgroundColor(Color.BLACK)
+        column.apply {
+            orientation = LinearLayout.VERTICAL
+            addView(bar())
+            addView(FrameLayout(context).apply { addView(web, fill()); addView(history, fill()) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(keyboard)
+        }
+        addView(column, fill())
+        addView(sizeChip, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(12) })
+        addView(cover, fill())
+        addView(wheelNote, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
+        applyGuard()
+    }
+
+    private fun driveScreen() = DriveScreen(
             context,
             onPrevious = ::playPrevious,
             onPlayPause = ::togglePlay,
@@ -179,20 +236,9 @@ class WebPanel(
                 voice.start(if (Lang.current(context) == Lang.ENGLISH) "en-US" else "ar-IQ")
             },
             onOpenAa = onOpenAa,
+            onResize = onResize,
             narrow = beside,
         )
-        setBackgroundColor(Color.BLACK)
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(bar())
-            addView(FrameLayout(context).apply { addView(web, fill()); addView(history, fill()) },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(keyboard)
-        }, fill())
-        addView(cover, fill())
-        addView(wheelNote, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
-        applyGuard()
-    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -205,6 +251,12 @@ class WebPanel(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (closed) return
+        if (isShowing) {
+            // The page takes the moment without a window for being hidden and may pause.
+            if (playingWhenMoved) { playOrder++; playSoonAfter(200, 700, 1500) }
+            return
+        }
         isShowing = true
         WheelControls.attach(context, wheel)
         root.postDelayed(tick, 1000)
@@ -218,6 +270,14 @@ class WebPanel(
     }
 
     override fun onDetachedFromWindow() {
+        playingWhenMoved = watch.playing
+        super.onDetachedFromWindow()
+    }
+
+    /** Once, after taking it off the screen for good. */
+    fun close() {
+        if (closed) return
+        closed = true
         isShowing = false
         if (listening) context.getSystemService(LocationManager::class.java).removeUpdates(locations)
         listening = false
@@ -229,7 +289,6 @@ class WebPanel(
         CookieManager.getInstance().flush()
         web.stopLoading()
         web.destroy()
-        super.onDetachedFromWindow()
     }
 
     private fun showKeyboardIfEditing() {
@@ -531,13 +590,10 @@ class WebPanel(
         isHorizontalScrollBarEnabled = false
         addView(LinearLayout(context).apply {
             setPadding(dp(8), dp(4), dp(8), dp(4))
-            if (beside) {
-                addView(chip("", "#2563EB") { onOpenAa() }.apply { setIconText(context, R.drawable.ic_car_close, R.string.car_close) })
-                addView(chip("", "#1F2C44") { onResize() }.apply { setIconText(context, R.drawable.ic_car_full, R.string.car_full) })
-            } else {
-                addView(chip("Android Auto", "#2563EB") { onOpenAa() })
-                addView(chip(Lang.text(context, R.string.web_beside), "#1F2C44") { onResize() })
-            }
+            addView(chip("", "#2563EB") { onResize() }.apply {
+                if (beside) setIconText(context, R.drawable.ic_car_full, R.string.car_full) else setIconText(context, R.drawable.ic_car_half, R.string.web_beside)
+            })
+            addView(chip("", "#1F2C44") { onOpenAa() }.apply { setIconText(context, R.drawable.ic_car_close, R.string.car_close) })
             addView(chip("", "#1F2C44") { setKeyboard(keyboard.visibility != View.VISIBLE) }
                 .apply { setIconText(context, R.drawable.ic_car_keyboard, R.string.car_keyboard) })
             addView(chip(Lang.text(context, R.string.web_back), "#1F2C44") {

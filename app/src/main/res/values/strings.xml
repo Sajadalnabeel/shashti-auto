@@ -188,7 +188,7 @@
         <item>Pop hits</item>
         <item>Kids songs</item>
     </string-array>
-    <string name="web_beside">Beside the map</string>
+    <string name="web_beside">Half screen</string>
     <string name="car_previous">Previous</string>
     <string name="car_next">Next</string>
     <string name="car_play">Play</string>
