@@ -76,6 +76,7 @@ fun FreeNote() {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.free_body), style = MaterialTheme.typography.bodyMedium)
             Byline(Modifier.padding(top = 6.dp))
+            SupportButton(Modifier.padding(top = 10.dp))
         }
     }
 }

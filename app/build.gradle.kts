@@ -23,8 +23,8 @@ android {
         applicationId = "com.sajadnabeel.shashtiauto"
         minSdk = 29
         targetSdk = 34
-        versionCode = 14
-        versionName = "1.2.0"
+        versionCode = 15
+        versionName = "1.2.1"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 

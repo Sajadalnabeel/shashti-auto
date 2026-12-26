@@ -197,4 +197,11 @@
     <string name="car_full">Full screen</string>
     <string name="car_keyboard">Keyboard</string>
     <string name="car_wheel">Steering wheel</string>
+    <string name="support_title">Support and development</string>
+    <string name="support_body">The app stays free for everyone. If you would like to support its development, you can send any amount in one of these ways.</string>
+    <string name="support_superqi">SuperQi</string>
+    <string name="support_zaincash">ZainCash</string>
+    <string name="support_copy">Copy</string>
+    <string name="support_copied">Copied ✓</string>
+    <string name="support_close">Close</string>
 </resources>

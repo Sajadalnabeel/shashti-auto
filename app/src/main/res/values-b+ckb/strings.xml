@@ -195,4 +195,11 @@
     <string name="car_full">پڕ شاشە</string>
     <string name="car_keyboard">کیبۆرد</string>
     <string name="car_wheel">سوکان</string>
+    <string name="support_title">پشتگیری و گەشەپێدان</string>
+    <string name="support_body">ئەپەکە بۆ هەمووان بەخۆڕایی دەمێنێتەوە. ئەگەر حەزت لێیە پشتگیری گەشەپێدانی بکەیت، دەتوانیت هەر بڕێک بە یەکێک لەم دوو ڕێگایە بنێریت.</string>
+    <string name="support_superqi">سوپەر کی</string>
+    <string name="support_zaincash">زەین کاش</string>
+    <string name="support_copy">کۆپی</string>
+    <string name="support_copied">کۆپی کرا ✓</string>
+    <string name="support_close">داخستن</string>
 </resources>

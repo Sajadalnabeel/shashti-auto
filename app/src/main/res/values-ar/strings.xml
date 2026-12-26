@@ -194,4 +194,11 @@
     <string name="car_full">شاشة كاملة</string>
     <string name="car_keyboard">كيبورد</string>
     <string name="car_wheel">المقود</string>
+    <string name="support_title">للدعم والتطوير</string>
+    <string name="support_body">التطبيق يبقى مجانيًا للجميع. إذا أحببت أن تدعم تطويره، يمكنك تحويل أي مبلغ بإحدى الطريقتين.</string>
+    <string name="support_superqi">سوبر كي</string>
+    <string name="support_zaincash">زين كاش</string>
+    <string name="support_copy">نسخ</string>
+    <string name="support_copied">تم النسخ ✓</string>
+    <string name="support_close">إغلاق</string>
 </resources>
