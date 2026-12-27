@@ -37,7 +37,7 @@
 ## English
 Android Auto on car screens that only have **CarbitLink** (EasyConnection). The app runs on an Android 10+ phone; nothing is installed in the car. Free, no ads.
 
-[Download](https://github.com/Sajadalnabeel/shashti-auto/releases), then follow the guide inside the app. Tested on a 2023 Geely Azkarra (CarbitLink 6.6, cable). Android Auto's developer mode is not an official feature, so an Android Auto update can break the app.
+[Download](https://github.com/Sajadalnabeel/shashti-auto/releases), then follow the guide inside the app. Tested on Geely and GAC cars with CarbitLink. Android Auto's developer mode is not an official feature, so an Android Auto update can break the app.
 
 Unofficial: not connected to Google, CarbitLink or any car maker. By [Sajad Alnabeel](https://www.instagram.com/sajadalnabeel).
 

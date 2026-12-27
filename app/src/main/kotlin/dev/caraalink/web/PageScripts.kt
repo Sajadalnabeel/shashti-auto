@@ -42,6 +42,13 @@ object PageScripts {
     const val STATE_AND_TIME = "(function(){${MEDIA}var n=function(x){return isFinite(x)?Math.round(x):0};" +
         "return $STATE+'|'+(v?n(v.currentTime):0)+'|'+(v?n(v.duration):0)})()"
 
+    /**
+     * Whether the page draws its videos. Under the driving screen nobody sees them, and every frame of a hidden one
+     * would still be drawn, encoded and sent to the car. The sound goes on.
+     */
+    fun drawVideo(on: Boolean) = "(function(on){var i='shashti-hide',s=document.getElementById(i);if(on){if(s)s.remove()}" +
+        "else if(!s&&document.documentElement){s=document.createElement('style');s.id=i;s.textContent='video{visibility:hidden!important}';document.documentElement.appendChild(s)}})($on)"
+
     /** Through YouTube's own player where there is one, so its state follows. */
     const val PAUSE = "(function(){${MEDIA}var y=document.getElementById('movie_player');if(y&&y.pauseVideo)y.pauseVideo();" +
         "m.forEach(function(x){if(!x.paused)x.pause()})})()"

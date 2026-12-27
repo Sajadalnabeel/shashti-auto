@@ -157,7 +157,7 @@ class WebPanel(
                 // Only https pages: "open in app" links would leave the car screen for the phone.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
                 override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = visited(url)
-                override fun onPageFinished(view: WebView, url: String) { CookieManager.getInstance().flush(); applyGuard() }
+                override fun onPageFinished(view: WebView, url: String) { CookieManager.getInstance().flush(); applyGuard(); run(PageScripts.drawVideo(cover.visibility != View.VISIBLE)) }
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean { onOpenAa(); return true }
             }
             webChromeClient = object : WebChromeClient() {
@@ -403,6 +403,7 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
+        if (covered != was) run(PageScripts.drawVideo(!covered))
         if (covered && !was) { setKeyboard(false); showSong(); followSong() }
         if (!covered && was) voice.stop()
     }
