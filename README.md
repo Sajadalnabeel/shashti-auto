@@ -10,7 +10,7 @@
 ### هل يعمل على سيارتي؟
 - يجب أن يكون في شاشة السيارة تطبيق **CarbitLink** (أو EasyConnection).
 - هاتف **أندرويد 10** أو أحدث. لا يعمل مع الآيفون.
-- مجرّب على: جيلي ازكارا 2023 (CarbitLink 6.6، بالكابل). إذا جرّبته على سيارة أخرى، [اكتب لنا النتيجة](https://github.com/Sajadalnabeel/shashti-auto/issues).
+- تم تجربته على سيارات جيلي وسيارات GAC. إذا جرّبته على سيارة أخرى، [اكتب لنا النتيجة](https://github.com/Sajadalnabeel/shashti-auto/issues).
 
 ### طريقة التشغيل
 1. نصّب التطبيق وافتحه، واسمح بالأذونات.
@@ -25,7 +25,7 @@
 ### المميزات
 - خرائط وWaze وسبوتفاي وكل ما يدعمه Android Auto
 - الخريطة ويوتيوب معًا على الشاشة، وتنتقل بين نصف الشاشة والشاشة الكاملة بدون أن تنقطع الأغنية
-- التحكم بأغاني يوتيوب من أزرار المقود (مجرّب على ازكارا 2023)
+- التحكم بأغاني يوتيوب من أزرار المقود
 - الأغنية التالية تبدأ وحدها أثناء القيادة
 - الفيديو والسيارة متوقفة، وأثناء القيادة الصوت مع أزرار كبيرة، وتطلب الأغنية بصوتك
 - سجل بآخر الفيديوهات، محفوظ على هاتفك فقط
@@ -47,7 +47,7 @@ Unofficial: not connected to Google, CarbitLink or any car maker. By [Sajad Alna
 - YouTube and other web pages beside the map or full screen, with an Arabic/English/Kurdish keyboard, voice typing and a watch history kept on the phone
 - Video only while the car stands still; music controls while driving
 - Half screen and full screen without restarting the song
-- Steering wheel buttons control YouTube (tested on the Azkarra 2023)
+- Steering wheel buttons control YouTube
 - Two-finger gestures from the car screen
 - Opens on Android Auto's app list, with shortcuts beside it
 - Removed the self-updater, its install permission, and the donation pop-ups
