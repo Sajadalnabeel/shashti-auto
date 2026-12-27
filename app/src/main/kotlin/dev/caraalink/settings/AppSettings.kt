@@ -208,4 +208,26 @@ object AppSettings {
             "bt_preferred" -> AaAudioRoute.BT_PREFERRED
             else -> AaAudioRoute.PHONE_DIRECT
         }
+
+    // --- the driver's own arrangement of the car screen, kept for each size of screen ---
+
+    private const val LAYOUT = "layout_"
+    private fun layoutKey(name: String) = "$LAYOUT${dev.caraalink.link.CarScreenInfo.width}x${dev.caraalink.link.CarScreenInfo.height}_$name"
+    private fun layoutValue(context: Context, name: String) = prefs(context).getFloat(layoutKey(name), -1f).takeIf { it in 0f..1f }
+
+    /** The page's part of the screen beside Android Auto; null until the driver drags its edge. */
+    fun pageShare(context: Context): Float? = layoutValue(context, "page")
+    fun setPageShare(context: Context, share: Float) = prefs(context).edit().putFloat(layoutKey("page"), share).apply()
+
+    /** Middle of the YouTube button as parts of the screen's width and height; null until the driver moves it. */
+    fun buttonSpot(context: Context): Pair<Float, Float>? {
+        return (layoutValue(context, "button_x") ?: return null) to (layoutValue(context, "button_y") ?: return null)
+    }
+    fun setButtonSpot(context: Context, x: Float, y: Float) =
+        prefs(context).edit().putFloat(layoutKey("button_x"), x).putFloat(layoutKey("button_y"), y).apply()
+
+    /** Back to the automatic arrangement, on every car. */
+    fun resetLayouts(context: Context) = prefs(context).edit().apply {
+        prefs(context).all.keys.filter { it.startsWith(LAYOUT) }.forEach(::remove)
+    }.apply()
 }

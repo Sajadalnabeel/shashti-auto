@@ -55,6 +55,12 @@ fun CarScreenSettings() {
                 })
             }
         }
+        Text(stringResource(R.string.layout_title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp))
+        Text(stringResource(R.string.layout_body), style = MaterialTheme.typography.bodyMedium, color = Dash.Muted)
+        var layoutReset by remember { mutableStateOf(false) }
+        androidx.compose.material3.OutlinedButton({ AppSettings.resetLayouts(context); layoutReset = true }) {
+            Text(stringResource(if (layoutReset) R.string.layout_reset_done else R.string.layout_reset))
+        }
         Text(stringResource(R.string.sharp_title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((option, label) in listOf(true to R.string.sharp_1080, false to R.string.sharp_720)) {

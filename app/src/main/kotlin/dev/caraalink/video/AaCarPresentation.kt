@@ -202,7 +202,7 @@ class AaCarPresentation(
         root.addView(starting, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         appsRoot = root
         root.addView(appsButton(root))
-        if (texture is SurfaceView) texture.postDelayed({ watchSideBar(texture) }, 4000)
+        if (texture is SurfaceView) texture.postDelayed({ watchSideBar(texture) }, if (side == null) 1500 else 4000)
         video = texture
         if (webOpen) onWebOpened() else if (startOnAppList) texture.postDelayed({ openAppList(texture) }, 1500)
         dev.caraalink.diagnostics.PerfStats.attachHud(context, root)
@@ -224,7 +224,15 @@ class AaCarPresentation(
             val h = root.height
             val scale = minOf(w.toFloat() / (videoWidth - widthMargin).coerceAtLeast(1), h.toFloat() / (videoHeight - heightMargin).coerceAtLeast(1))
             val aaDp = videoPxPerDp() * scale
-            val (cx, cy) = barSlot(w, h, aaDp, slotStep)
+            val own = dev.caraalink.settings.AppSettings.buttonSpot(context)
+            val bottom = bottomSpot
+            val (cx, cy) = when {
+                own != null -> own.first * w to own.second * h
+                side == SideBar.Side.LEFT -> barSlot(w, h, aaDp, slotStep)
+                side == SideBar.Side.BOTTOM && bottom != null -> bottom * scale to h - SideBar.BOTTOM_CENTRE_DP * aaDp
+                // Not sure where the bar is: the edge covers the least.
+                else -> w - BAR_ICON_DP * 0.65f * aaDp to h / 2f
+            }
             val size = (BAR_ICON_DP * aaDp).toInt()
             root.post {
                 layoutParams = FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.LEFT).apply {
@@ -236,17 +244,42 @@ class AaCarPresentation(
         root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r > l && b > t && (r - l != or - ol || b - t != ob - ot)) placeButton()
         }
+        // A tap opens the page; holding it first lets the driver put it elsewhere.
+        var moving = false
+        val hold = Runnable { moving = true; animate().scaleX(1.25f).scaleY(1.25f).setDuration(120).start() }
         setOnTouchListener { v, ev ->
             when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> v.alpha = 0.6f
-                MotionEvent.ACTION_CANCEL -> v.alpha = 1f
-                MotionEvent.ACTION_UP -> { v.alpha = 1f; onWebButton() }
+                MotionEvent.ACTION_DOWN -> { v.alpha = 0.6f; moving = false; v.postDelayed(hold, HOLD_MS) }
+                MotionEvent.ACTION_MOVE -> if (moving) {
+                    val spot = v.layoutParams as FrameLayout.LayoutParams
+                    spot.leftMargin = (spot.leftMargin + ev.x - v.width / 2f).toInt().coerceIn(0, maxOf(0, root.width - v.width))
+                    spot.topMargin = (spot.topMargin + ev.y - v.height / 2f).toInt().coerceIn(0, maxOf(0, root.height - v.height))
+                    v.layoutParams = spot
+                }
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
+                    v.removeCallbacks(hold)
+                    v.alpha = 1f
+                    if (moving) {
+                        moving = false
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                        val spot = v.layoutParams as FrameLayout.LayoutParams
+                        if (root.width > 0 && root.height > 0) dev.caraalink.settings.AppSettings.setButtonSpot(
+                            context, (spot.leftMargin + v.width / 2f) / root.width, (spot.topMargin + v.height / 2f) / root.height)
+                    } else if (ev.actionMasked == MotionEvent.ACTION_UP) onWebButton()
+                }
             }
             true
         }
     }
 
     private var placeButton = {}
+    /** Very wide screens always have the bar on the left; others are read from the picture. */
+    private var side: SideBar.Side? =
+        if ((videoWidth - widthMargin).toFloat() / (videoHeight - heightMargin).coerceAtLeast(1) >= WIDE) SideBar.Side.LEFT else null
+    private var sideSeen: SideBar.Side? = null
+    /** X of the button in a bar along the bottom, in Android Auto's pixels. */
+    private var bottomSpot: Int? = null
+    private var bottomTaken = 0
     private var slotStep = 4
     private var higherSeen = 0
 
@@ -256,6 +289,7 @@ class AaCarPresentation(
         val dp = videoPxPerDp()
         val left = widthMargin / 2
         val top = heightMargin / 2
+        if (side != SideBar.Side.LEFT) { watchOtherBars(video, dp); return }
         grab(video, android.graphics.Rect(left, top, left + (2 * BAR_CENTRE_DP * dp).toInt(), videoHeight - top)) { bar ->
             val step = bar?.let { freeStep(it, dp) }
             // Only ever up, and only for an icon that stays: the button must not wander while driving.
@@ -267,6 +301,36 @@ class AaCarPresentation(
             if (isShowing) video.postDelayed({ watchSideBar(video) }, 4000)
         }
     }
+
+    /** Finds the bar first; then, along the bottom, keeps the button in an empty place of it. */
+    private fun watchOtherBars(video: SurfaceView, dp: Float) = grab(video, content()) { picture ->
+        if (picture != null && isShowing) {
+            val now = side
+            if (now == null) {
+                val seen = SideBar.side(picture, dp)
+                // Twice the same, as the first pictures may still be fading in.
+                if (seen != null && seen == sideSeen) {
+                    side = seen
+                    dev.caraalink.diagnostics.DiagnosticLogger(context, "car-layout").log("bar=$seen dp=$dp picture=${picture.width}x${picture.height}")
+                }
+                sideSeen = seen
+            }
+            if (side == SideBar.Side.BOTTOM) {
+                val spot = bottomSpot
+                if (spot == null || (!SideBar.isFreeAlongBottom(picture, dp, spot, BAR_ICON_DP) && ++bottomTaken >= 3)) {
+                    bottomSpot = SideBar.freeAlongBottom(picture, dp, BAR_ICON_DP)
+                    bottomTaken = 0
+                } else if (SideBar.isFreeAlongBottom(picture, dp, spot, BAR_ICON_DP)) {
+                    bottomTaken = 0
+                }
+            }
+            placeButton()
+        }
+        if (isShowing) video.postDelayed({ watchSideBar(video) }, if (side == null) 1500 else 4000)
+    }
+
+    /** Android Auto's picture without the black it was asked to leave around it. */
+    private fun content() = android.graphics.Rect(widthMargin / 2, heightMargin / 2, videoWidth - (widthMargin + 1) / 2, videoHeight - (heightMargin + 1) / 2)
 
     /** One of Android Auto's dp in pixels of its video. */
     private fun videoPxPerDp() = dev.caraalink.settings.AppSettings.videoDpi(context, videoWidth, videoHeight) / 160f
@@ -354,7 +418,7 @@ class AaCarPresentation(
 
     private fun fitToPane() = findGap { gap ->
         val root = appsRoot
-        if (gap == null || root == null) return@findGap
+        if (gap == null || root == null || root.height > root.width) return@findGap
         val scale = root.width.toFloat() / (videoWidth - widthMargin)
         onRoom(root.width - (gap * scale).toInt())
     }
@@ -367,10 +431,18 @@ class AaCarPresentation(
         val cy = videoHeight - heightMargin / 2 - (BAR_BOTTOM_DP * dp).toInt()
         grab(video, android.graphics.Rect(cx - half, cy - half, cx + half, cy + half)) { bitmap ->
             if (!isShowing) return@grab
-            then(bitmap?.let(CornerIcon::of) ?: CornerIcon.NONE) {
-                val finger = listOf(Triple(cx - widthMargin / 2, cy - heightMargin / 2, 0))
+            fun tap(x: Int, y: Int) {
+                val finger = listOf(Triple(x, y, 0))
                 onTouch(finger, 0, 0)
                 video.postDelayed({ onTouch(finger, 0, 1) }, 60)
+            }
+            val icon = bitmap?.let(CornerIcon::of) ?: CornerIcon.NONE
+            if (icon != CornerIcon.NONE) { then(icon) { tap(cx - widthMargin / 2, cy - heightMargin / 2) }; return@grab }
+            // Not in the usual place on this screen. Look for the icon itself; without it nothing is pressed.
+            grab(video, content()) { picture ->
+                if (!isShowing) return@grab
+                val found = picture?.let { SideBar.launcher(it, dp) }
+                then(found?.icon ?: CornerIcon.NONE) { if (found != null) tap(found.x, found.y) }
             }
         }
     }
@@ -452,6 +524,8 @@ class AaCarPresentation(
         /** One full step up would cover the unread dot that sits under the clock; this lands between it and the icon below. */
         private const val SLOT_LOWER_DP = 12.5f
         private const val STATUS_DP = 74f
+        private const val WIDE = 2.5f
+        private const val HOLD_MS = 600L
 
         /** [step] icons above the app list icon. */
         fun barSlot(width: Int, height: Int, aaDp: Float, step: Int = 4): Pair<Float, Float> {

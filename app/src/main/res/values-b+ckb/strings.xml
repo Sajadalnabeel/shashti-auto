@@ -202,4 +202,8 @@
     <string name="support_copy">کۆپی</string>
     <string name="support_copied">کۆپی کرا ✓</string>
     <string name="support_close">داخستن</string>
+    <string name="layout_title">ڕێکخستنی شاشەی ئۆتۆمبێل</string>
+    <string name="layout_body">لە شاشەی ئۆتۆمبێلەوە: لێواری یوتیوب ڕابکێشە بۆ گۆڕینی قەبارەکەی، و دەست لەسەر دوگمەی یوتیوب ڕابگرە پاشان بیگوازەوە. ڕێکخستنەکەت بۆ هەر قەبارەیەکی شاشە دەپارێزرێت.</string>
+    <string name="layout_reset">گەڕانەوە بۆ ڕێکخستنی خۆکار</string>
+    <string name="layout_reset_done">تەواو. لە پەیوەستبوونی داهاتوودا جێبەجێ دەبێت</string>
 </resources>

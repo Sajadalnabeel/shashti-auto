@@ -46,6 +46,8 @@ class WebPanel(
     /** From beside to the whole screen, or the other way round. */
     private val onResize: () -> Unit,
     private val onKeyboard: (shown: Boolean) -> Unit = {},
+    /** The edge towards Android Auto is dragged: how far, and whether the finger is up. */
+    private val onEdge: (dx: Float, dy: Float, done: Boolean) -> Unit = { _, _, _ -> },
 ) : FrameLayout(context) {
 
     var beside = beside
@@ -61,7 +63,12 @@ class WebPanel(
             removeView(old)
             if (cover.visibility == View.VISIBLE) { showSong(); cover.setPlaying(watch.playing) }
             sizeChip.visibility = View.GONE
+            showGrip()
         }
+
+    /** Android Auto above this page, on upright screens, rather than on its left. */
+    var below = false
+        set(value) { field = value; showGrip() }
 
     private var isShowing = false
     private var closed = false
@@ -106,6 +113,36 @@ class WebPanel(
         background = GradientDrawable().apply { setColor(Color.parseColor("#2563EB")); cornerRadius = dp(24).toFloat() }
         visibility = View.GONE
         setOnClickListener { visibility = View.GONE; onResize() }
+    }
+    /** A short bar on the edge towards Android Auto, to drag it. */
+    @SuppressLint("ClickableViewAccessibility")
+    private val grip = FrameLayout(context).apply {
+        visibility = View.GONE
+        var fromX = 0f
+        var fromY = 0f
+        setOnTouchListener { _, ev ->
+            // Measured on the screen, as this very view moves along with the edge.
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { fromX = ev.rawX; fromY = ev.rawY }
+                android.view.MotionEvent.ACTION_MOVE -> { onEdge(ev.rawX - fromX, ev.rawY - fromY, false); fromX = ev.rawX; fromY = ev.rawY }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> onEdge(0f, 0f, true)
+            }
+            true
+        }
+    }
+
+    private fun showGrip() {
+        grip.removeAllViews()
+        // Not while driving: the music buttons are there, and arranging the screen can wait.
+        grip.visibility = if (beside && cover.visibility != View.VISIBLE) View.VISIBLE else View.GONE
+        val long = dp(64)
+        val wide = dp(26)
+        grip.addView(View(context).apply {
+            background = GradientDrawable().apply { setColor(Color.parseColor("#7CB8FF")); cornerRadius = dp(3).toFloat() }
+        }, if (below) LayoutParams(dp(48), dp(5), android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(3) }
+        else LayoutParams(dp(5), dp(48), android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(3) })
+        grip.layoutParams = if (below) LayoutParams(long, wide, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL)
+        else LayoutParams(wide, long, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL)
     }
     private val hideSize = Runnable { sizeChip.visibility = View.GONE }
 
@@ -219,8 +256,10 @@ class WebPanel(
             addView(keyboard)
         }
         addView(column, fill())
-        addView(sizeChip, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(12) })
+        addView(sizeChip, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(34) })
         addView(cover, fill())
+        addView(grip)
+        showGrip()
         addView(wheelNote, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
         applyGuard()
     }
@@ -403,7 +442,7 @@ class WebPanel(
         val covered = !gps || guard.moving
         val was = cover.visibility == View.VISIBLE
         cover.visibility = if (covered) View.VISIBLE else View.GONE
-        if (covered != was) run(PageScripts.drawVideo(!covered))
+        if (covered != was) { run(PageScripts.drawVideo(!covered)); showGrip() }
         if (covered && !was) { setKeyboard(false); showSong(); followSong() }
         if (!covered && was) voice.stop()
     }

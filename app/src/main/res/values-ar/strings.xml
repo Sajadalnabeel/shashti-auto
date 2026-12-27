@@ -201,4 +201,8 @@
     <string name="support_copy">نسخ</string>
     <string name="support_copied">تم النسخ ✓</string>
     <string name="support_close">إغلاق</string>
+    <string name="layout_title">ترتيب شاشة السيارة</string>
+    <string name="layout_body">من شاشة السيارة: اسحب حافة يوتيوب لتغيير حجمه، واضغط مطولًا على زر يوتيوب ثم انقله. يُحفظ ترتيبك لكل مقاس شاشة.</string>
+    <string name="layout_reset">إرجاع الترتيب التلقائي</string>
+    <string name="layout_reset_done">تم. يطبّق عند الاتصال القادم</string>
 </resources>

@@ -44,8 +44,13 @@ class CarDisplay(
 
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
     fun attach(surface: Surface, w: Int, h: Int) = main.post {
-        if (w != width) besideWidth = (w * (1 - MAP_SHARE)).toInt()
-        width = w
+        if (w != width || h != height) {
+            width = w
+            height = h
+            val share = dev.caraalink.settings.AppSettings.pageShare(context)
+            besideSize = ((if (upright) h * UPRIGHT_PAGE_SHARE else w * (1 - MAP_SHARE))).toInt()
+            if (share != null) besideSize = (share * (if (upright) h else w)).toInt()
+        }
         val dpi = (minOf(w, h) / 720f * 213).toInt().coerceIn(120, 320)
         val existing = carDisplay
         if (existing == null) {
@@ -99,7 +104,11 @@ class CarDisplay(
     private var web: WebPanel? = null
     private var typing = false
     private var width = 0
-    private var besideWidth = 0
+    private var height = 0
+    /** Android Auto above the page instead of beside it. */
+    private val upright get() = height > width
+    /** The page's width, or its height on upright screens. */
+    private var besideSize = 0
 
     fun openWeb(url: String?, beside: Boolean) {
         if (url != null) CarWeb.lastUrl = url
@@ -116,7 +125,8 @@ class CarDisplay(
             onResize = ::resizeWeb,
             // Keys need the room; the map is back as soon as the typing is done.
             onKeyboard = { shown -> typing = shown; sizeWeb() },
-        )
+            onEdge = ::dragEdge,
+        ).also { it.below = upright }
         presentation?.let(::placeWeb)
         (presentation as? AaCarPresentation)?.onWebOpened()
     }
@@ -143,23 +153,42 @@ class CarDisplay(
     private fun placeWeb(on: Presentation) {
         web?.let {
             (it.parent as? ViewGroup)?.removeView(it)
-            on.findViewById<FrameLayout>(android.R.id.content).addView(it, FrameLayout.LayoutParams(webWidth(), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.TOP or Gravity.RIGHT))
+            on.findViewById<FrameLayout>(android.R.id.content).addView(it, webLayout())
         }
         makeRoom(on)
     }
 
     private fun sizeWeb() {
-        web?.let { page -> page.layoutParams = page.layoutParams?.apply { width = webWidth() } ?: return@let }
+        web?.let { page -> if (page.parent != null) page.layoutParams = webLayout() }
         presentation?.let(::makeRoom)
     }
 
-    private fun webWidth() = if (web?.beside == true && !typing) besideWidth else ViewGroup.LayoutParams.MATCH_PARENT
+    private fun webLayout(): FrameLayout.LayoutParams {
+        val all = ViewGroup.LayoutParams.MATCH_PARENT
+        return when {
+            web?.beside != true || typing -> FrameLayout.LayoutParams(all, all)
+            upright -> FrameLayout.LayoutParams(all, besideSize, Gravity.BOTTOM)
+            else -> FrameLayout.LayoutParams(besideSize, all, Gravity.TOP or Gravity.RIGHT)
+        }
+    }
+
+    /** The driver drags the page's edge; kept for this size of screen. */
+    private fun dragEdge(dx: Float, dy: Float, done: Boolean) {
+        val whole = if (upright) height else width
+        if (whole <= 0) return
+        besideSize = (besideSize - (if (upright) dy else dx)).toInt().coerceIn(whole / 4, whole * 3 / 4)
+        if (done) dev.caraalink.settings.AppSettings.setPageShare(context, besideSize.toFloat() / whole)
+        sizeWeb()
+    }
 
     /** Android Auto keeps its size, as it can't change while running; the app's own screens move over. */
     private fun makeRoom(on: Presentation) {
         val below = on.findViewById<FrameLayout>(android.R.id.content).getChildAt(0) ?: return
         if (on !is CarStatusPresentation || below === web) return
-        below.layoutParams = (below.layoutParams as ViewGroup.MarginLayoutParams).apply { rightMargin = if (web?.beside == true) besideWidth else 0 }
+        below.layoutParams = (below.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            rightMargin = if (web?.beside == true && !upright) besideSize else 0
+            bottomMargin = if (web?.beside == true && upright) besideSize else 0
+        }
     }
 
     /** From the phone: into the open page, else beside a running Android Auto, else over the whole screen. */
@@ -206,7 +235,8 @@ class CarDisplay(
             onWebButton = { if (web == null) openWeb(null, beside = true) else removeWeb() },
             onOpenPage = { openWeb(it, beside = true) },
             webOpen = web != null,
-            onRoom = { besideWidth = it; sizeWeb() },
+            // The driver's own choice stays.
+            onRoom = { if (dev.caraalink.settings.AppSettings.pageShare(context) == null) { besideSize = it; sizeWeb() } },
             startOnAppList = startOnAppList,
             onAppListOpened = { startOnAppList = false },
             onSurface = { s -> aaOnSurface?.invoke(s) },
@@ -249,5 +279,6 @@ class CarDisplay(
     private companion object {
         /** The map's part of Android Auto's two-pane view on the Azkarra, until its real edge is found. */
         const val MAP_SHARE = 0.61f
+        const val UPRIGHT_PAGE_SHARE = 0.42f
     }
 }

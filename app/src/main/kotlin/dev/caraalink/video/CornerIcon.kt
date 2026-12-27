@@ -26,6 +26,8 @@ enum class CornerIcon {
             val smallest = w * h / 400
             var shapes = 0
             var frame = false
+            var most = 0
+            var least = Int.MAX_VALUE
             val stack = IntArray(px.size)
             // Every shape's pixels, one shape after the other.
             val order = IntArray(px.size)
@@ -51,11 +53,13 @@ enum class CornerIcon {
                 }
                 if (size >= smallest) {
                     shapes++
+                    most = maxOf(most, size); least = minOf(least, size)
                     if (isFrame(order, from, filled, w, left, up, right, down)) frame = true
                 }
             }
             return when {
-                shapes in 7..11 -> APP_LIST
+                // Letters come in many sizes, the dots in one.
+                shapes in 7..11 && most <= least * 5 / 2 -> APP_LIST
                 shapes in 1..3 && frame -> DASHBOARD
                 else -> NONE
             }

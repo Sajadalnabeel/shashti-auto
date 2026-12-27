@@ -204,4 +204,8 @@
     <string name="support_copy">Copy</string>
     <string name="support_copied">Copied ✓</string>
     <string name="support_close">Close</string>
+    <string name="layout_title">Arrange the car screen</string>
+    <string name="layout_body">On the car screen, drag the edge of the YouTube pane to resize it, and hold the YouTube button to move it. Your arrangement is kept for each size of screen.</string>
+    <string name="layout_reset">Back to automatic</string>
+    <string name="layout_reset_done">Done. Applies from the next connection</string>
 </resources>
