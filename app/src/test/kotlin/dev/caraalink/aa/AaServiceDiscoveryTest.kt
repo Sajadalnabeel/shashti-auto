@@ -59,4 +59,13 @@ class AaServiceDiscoveryTest {
         assertEquals(0, widthMargin)
         assertEquals(0, heightMargin)
     }
+
+    @Test
+    fun `no location sensor is offered, so navigation uses the phone's own GPS`() {
+        val services = AaProtobuf.parse(AaServiceDiscovery.build()).filter { it.number == 1 }.map { AaProtobuf.parse(it.bytes!!) }
+        val sensorService = services.first { s -> s.any { it.number == 1 && it.varint == AaServiceDiscovery.CHANNEL_SENSOR.toLong() } }
+        val sensors = AaProtobuf.parse(sensorService.first { it.number == 2 }.bytes!!)
+            .map { AaProtobuf.parse(it.bytes!!).first { f -> f.number == 1 }.varint }
+        assertEquals(listOf(AaServiceDiscovery.SENSOR_DRIVING_STATUS_DATA.toLong(), AaServiceDiscovery.SENSOR_NIGHT_MODE.toLong()), sensors)
+    }
 }

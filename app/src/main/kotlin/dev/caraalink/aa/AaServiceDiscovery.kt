@@ -82,7 +82,6 @@ object AaServiceDiscovery {
     const val DRIVER_POSITION_LEFT = 0
 
     /** `SensorType` (sensorsource/message/SensorType.proto) */
-    const val SENSOR_LOCATION = 1
     const val SENSOR_NIGHT_MODE = 10
     const val SENSOR_DRIVING_STATUS_DATA = 13
 
@@ -366,17 +365,17 @@ object AaServiceDiscovery {
             .build()
 
         // SensorSourceService.sensors (field 1, repeated Sensor{sensor_type=1
-        // required}). openauto's SensorService::fillFeatures() advertises
-        // exactly these three (driving status, location, night mode); matched
-        // byte-for-byte rather than left empty, since it's cheap and this is a
-        // known-good reference.
+        // required}). openauto also advertises location, for a car with its own
+        // GPS. Here Android Auto runs on the very phone that has the GPS, and no
+        // position was ever sent, so with location in the list Maps and Waze
+        // could wait for a car position that never comes. Without it they read
+        // the phone's own. Hopscreen and Open Headunit leave it out as well.
         val sensorService = AaProtobuf.Writer()
             .int(1, CHANNEL_SENSOR)
             .message(
                 2,
                 AaProtobuf.Writer()
                     .message(1, AaProtobuf.Writer().int(1, SENSOR_DRIVING_STATUS_DATA).build())
-                    .message(1, AaProtobuf.Writer().int(1, SENSOR_LOCATION).build())
                     .message(1, AaProtobuf.Writer().int(1, SENSOR_NIGHT_MODE).build())
                     .build(),
             )
