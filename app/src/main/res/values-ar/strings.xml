@@ -195,7 +195,7 @@
     <string name="car_keyboard">كيبورد</string>
     <string name="car_wheel">المقود</string>
     <string name="support_title">للدعم والتطوير</string>
-    <string name="support_body">التطبيق يبقى مجانيًا للجميع. إذا أحببت أن تدعم تطويره، يمكنك تحويل أي مبلغ بإحدى الطريقتين.</string>
+    <string name="support_body">التطبيق يبقى مجانيًا للجميع. إذا أحببت أن تدعم تطويره، يمكنك تحويل أي مبلغ بالطريقة التي تناسبك.</string>
     <string name="support_superqi">سوبر كي</string>
     <string name="support_zaincash">زين كاش</string>
     <string name="support_copy">نسخ</string>
@@ -205,4 +205,10 @@
     <string name="layout_body">من شاشة السيارة: اسحب حافة يوتيوب لتغيير حجمه، واضغط مطولًا على زر يوتيوب ثم انقله. يُحفظ ترتيبك لكل مقاس شاشة.</string>
     <string name="layout_reset">إرجاع الترتيب التلقائي</string>
     <string name="layout_reset_done">تم. يطبّق عند الاتصال القادم</string>
+    <string name="support_inside">من داخل العراق</string>
+    <string name="support_outside">من خارج العراق</string>
+    <string name="support_dizly_body">تطبيق التحويل الرسمي من شركة كي</string>
+    <string name="support_dizly_button">انسخ رقمي وافتح دزلي</string>
+    <string name="support_dizly_hint">في دزلي اختر الإرسال، والصق الرقم في خانة «رقم حساب المستلم».</string>
+    <string name="support_dizly_copied">تم نسخ الرقم ✓</string>
 </resources>

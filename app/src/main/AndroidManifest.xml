@@ -31,6 +31,8 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- To open Dizly from the support page when it is installed. -->
+        <package android:name="iq.qi.diz" />
         <!-- The voice key on the car keyboard. -->
         <intent>
             <action android:name="android.speech.RecognitionService" />

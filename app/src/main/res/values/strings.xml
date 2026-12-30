@@ -198,7 +198,7 @@
     <string name="car_keyboard">Keyboard</string>
     <string name="car_wheel">Steering wheel</string>
     <string name="support_title">Support and development</string>
-    <string name="support_body">The app stays free for everyone. If you would like to support its development, you can send any amount in one of these ways.</string>
+    <string name="support_body">The app stays free for everyone. If you would like to support its development, you can send any amount in the way that suits you.</string>
     <string name="support_superqi">SuperQi</string>
     <string name="support_zaincash">ZainCash</string>
     <string name="support_copy">Copy</string>
@@ -208,4 +208,10 @@
     <string name="layout_body">On the car screen, drag the edge of the YouTube pane to resize it, and hold the YouTube button to move it. Your arrangement is kept for each size of screen.</string>
     <string name="layout_reset">Back to automatic</string>
     <string name="layout_reset_done">Done. Applies from the next connection</string>
+    <string name="support_inside">From inside Iraq</string>
+    <string name="support_outside">From outside Iraq</string>
+    <string name="support_dizly_body">Official money transfer app from Qi</string>
+    <string name="support_dizly_button">Copy my number and open Dizly</string>
+    <string name="support_dizly_hint">In Dizly, tap send and paste the number as the recipient\'s Qi account.</string>
+    <string name="support_dizly_copied">Number copied ✓</string>
 </resources>

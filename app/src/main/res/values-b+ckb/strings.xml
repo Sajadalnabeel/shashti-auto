@@ -196,7 +196,7 @@
     <string name="car_keyboard">کیبۆرد</string>
     <string name="car_wheel">سوکان</string>
     <string name="support_title">پشتگیری و گەشەپێدان</string>
-    <string name="support_body">ئەپەکە بۆ هەمووان بەخۆڕایی دەمێنێتەوە. ئەگەر حەزت لێیە پشتگیری گەشەپێدانی بکەیت، دەتوانیت هەر بڕێک بە یەکێک لەم دوو ڕێگایە بنێریت.</string>
+    <string name="support_body">ئەپەکە بۆ هەمووان بەخۆڕایی دەمێنێتەوە. ئەگەر حەزت لێیە پشتگیری گەشەپێدانی بکەیت، دەتوانیت هەر بڕێک بەو ڕێگایەی بۆت گونجاوە بنێریت.</string>
     <string name="support_superqi">سوپەر کی</string>
     <string name="support_zaincash">زەین کاش</string>
     <string name="support_copy">کۆپی</string>
@@ -206,4 +206,10 @@
     <string name="layout_body">لە شاشەی ئۆتۆمبێلەوە: لێواری یوتیوب ڕابکێشە بۆ گۆڕینی قەبارەکەی، و دەست لەسەر دوگمەی یوتیوب ڕابگرە پاشان بیگوازەوە. ڕێکخستنەکەت بۆ هەر قەبارەیەکی شاشە دەپارێزرێت.</string>
     <string name="layout_reset">گەڕانەوە بۆ ڕێکخستنی خۆکار</string>
     <string name="layout_reset_done">تەواو. لە پەیوەستبوونی داهاتوودا جێبەجێ دەبێت</string>
+    <string name="support_inside">لە ناو عێراقەوە</string>
+    <string name="support_outside">لە دەرەوەی عێراقەوە</string>
+    <string name="support_dizly_body">ئەپی فەرمی ناردنی پارە لە کۆمپانیای کیو</string>
+    <string name="support_dizly_button">ژمارەکەم کۆپی بکە و دزلی بکەرەوە</string>
+    <string name="support_dizly_hint">لە دزلی ناردن هەڵبژێرە و ژمارەکە لە خانەی «ژمارەی هەژماری وەرگر» بلکێنە.</string>
+    <string name="support_dizly_copied">ژمارەکە کۆپی کرا ✓</string>
 </resources>
