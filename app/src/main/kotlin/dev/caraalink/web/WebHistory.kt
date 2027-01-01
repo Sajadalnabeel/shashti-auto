@@ -7,7 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Videos opened on the car screen, newest first, and the page that was open last. Kept on the phone only.
+ * Videos opened on the car screen, newest first, and the YouTube page that was open last. Kept on the phone only.
  * Google doesn't allow signing in inside an app's own browser, so YouTube itself can't remember them.
  */
 object WebHistory {
@@ -46,9 +46,9 @@ object WebHistory {
 
     fun clear(context: Context) = prefs(context).edit().remove(VIDEOS).remove(LAST).apply()
 
-    fun lastUrl(context: Context): String = prefs(context).getString(LAST, null) ?: CarWeb.Site.YOUTUBE.url
+    fun lastUrl(context: Context): String = prefs(context).getString(LAST, null)?.takeIf(CarWeb::isYouTube) ?: CarWeb.Site.YOUTUBE.url
 
     fun setLastUrl(context: Context, url: String) {
-        if (url.startsWith("https://")) prefs(context).edit().putString(LAST, url).apply()
+        if (CarWeb.isYouTube(url)) prefs(context).edit().putString(LAST, url).apply()
     }
 }

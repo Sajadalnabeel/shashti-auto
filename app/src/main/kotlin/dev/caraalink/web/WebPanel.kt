@@ -114,35 +114,52 @@ class WebPanel(
         visibility = View.GONE
         setOnClickListener { visibility = View.GONE; onResize() }
     }
-    /** A short bar on the edge towards Android Auto, to drag it. */
+    /** The room for a finger, across the edge and along it; the bar that is seen is slimmer. */
+    val gripAcross get() = dp(64)
+    val gripAlong get() = dp(150)
+    /** While typing the page has the whole screen, so there is no edge. */
+    var gripHidden = false
+        set(value) { if (field != value) { field = value; showGrip() } }
+    private val gripBar = TextView(context).apply {
+        gravity = android.view.Gravity.CENTER
+        setTextColor(Color.parseColor("#0B1220"))
+        typeface = Typeface.DEFAULT_BOLD
+        textSize = 15f
+        includeFontPadding = false
+    }
+
+    /** The bar on the edge towards Android Auto, to drag it. The car display puts it over both sides of the edge. */
     @SuppressLint("ClickableViewAccessibility")
-    private val grip = FrameLayout(context).apply {
+    val grip = FrameLayout(context).apply {
         visibility = View.GONE
+        addView(gripBar)
         var fromX = 0f
         var fromY = 0f
         setOnTouchListener { _, ev ->
             // Measured on the screen, as this very view moves along with the edge.
             when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> { fromX = ev.rawX; fromY = ev.rawY }
+                android.view.MotionEvent.ACTION_DOWN -> { fromX = ev.rawX; fromY = ev.rawY; paintGrip(held = true) }
                 android.view.MotionEvent.ACTION_MOVE -> { onEdge(ev.rawX - fromX, ev.rawY - fromY, false); fromX = ev.rawX; fromY = ev.rawY }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> onEdge(0f, 0f, true)
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { onEdge(0f, 0f, true); paintGrip(held = false) }
             }
             true
         }
     }
 
+    private fun paintGrip(held: Boolean) {
+        gripBar.background = GradientDrawable().apply {
+            setColor(Color.parseColor(if (held) "#FFFFFF" else "#7CB8FF"))
+            setStroke(dp(2), Color.parseColor("#0B1220"))
+            cornerRadius = dp(13).toFloat()
+        }
+    }
+
     private fun showGrip() {
-        grip.removeAllViews()
         // Not while driving: the music buttons are there, and arranging the screen can wait.
-        grip.visibility = if (beside && cover.visibility != View.VISIBLE) View.VISIBLE else View.GONE
-        val long = dp(64)
-        val wide = dp(26)
-        grip.addView(View(context).apply {
-            background = GradientDrawable().apply { setColor(Color.parseColor("#7CB8FF")); cornerRadius = dp(3).toFloat() }
-        }, if (below) LayoutParams(dp(48), dp(5), android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(3) }
-        else LayoutParams(dp(5), dp(48), android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(3) })
-        grip.layoutParams = if (below) LayoutParams(long, wide, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL)
-        else LayoutParams(wide, long, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL)
+        grip.visibility = if (beside && !gripHidden && cover.visibility != View.VISIBLE) View.VISIBLE else View.GONE
+        gripBar.text = if (below) "\u25B2 \u25BC" else "\u25C0\n\u25B6"
+        gripBar.layoutParams = if (below) LayoutParams(dp(110), dp(26), android.view.Gravity.CENTER) else LayoutParams(dp(26), dp(110), android.view.Gravity.CENTER)
+        paintGrip(held = false)
     }
     private val hideSize = Runnable { sizeChip.visibility = View.GONE }
 
@@ -258,7 +275,6 @@ class WebPanel(
         addView(column, fill())
         addView(sizeChip, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL).apply { leftMargin = dp(34) })
         addView(cover, fill())
-        addView(grip)
         showGrip()
         addView(wheelNote, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(10) })
         applyGuard()
@@ -454,8 +470,7 @@ class WebPanel(
         val gps = hasLocation() && context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
         val note = Lang.text(context, if (gps) R.string.web_moving else R.string.web_needs_gps)
         val recent = videos.filter { it.id != id }.map { video -> DriveScreen.Choice(video.title) { load(video.url); playSoon() } }
-        val youTube = android.net.Uri.parse(web.url.orEmpty()).host.orEmpty().endsWith("youtube.com")
-        if (id == null && (youTube || web.url == null)) {
+        if (id == null && (CarWeb.isYouTube(web.url) || web.url == null)) {
             val ideas = Lang.wrap(context).resources.getStringArray(R.array.drive_ideas).map { words -> DriveScreen.Choice(words) { playSpoken(words) } }
             cover.showChoices(Lang.text(context, R.string.drive_choose), note, recent.take(3) + ideas)
         } else {

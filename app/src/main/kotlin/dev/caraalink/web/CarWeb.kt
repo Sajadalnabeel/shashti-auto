@@ -19,8 +19,15 @@ object CarWeb {
         fun openAndroidAuto()
     }
 
-    /** Where the apps button goes: the page that was open last. */
+    /** Where the YouTube button goes: the YouTube page that was open last. */
     @Volatile var lastUrl: String = Site.YOUTUBE.url
+
+    /** Other sites are left out, or the YouTube button would open the radio that was on yesterday. */
+    fun isYouTube(url: String?): Boolean {
+        val uri = url?.let(android.net.Uri::parse) ?: return false
+        val host = uri.host ?: return false
+        return uri.scheme == "https" && (host == "youtube.com" || host.endsWith(".youtube.com"))
+    }
 
     @Volatile var car: Car? = null
 

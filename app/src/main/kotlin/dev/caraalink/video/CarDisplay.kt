@@ -111,13 +111,12 @@ class CarDisplay(
     private var besideSize = 0
 
     fun openWeb(url: String?, beside: Boolean) {
-        if (url != null) CarWeb.lastUrl = url
         val open = web
         if (open != null) { if (url != null) open.load(url); return }
         val display = carDisplay?.display ?: return
         web = WebPanel(
-            context.createDisplayContext(display), CarWeb.lastUrl, beside,
-            onUrl = { CarWeb.lastUrl = it },
+            context.createDisplayContext(display), url ?: CarWeb.lastUrl, beside,
+            onUrl = { if (CarWeb.isYouTube(it)) CarWeb.lastUrl = it },
             onOpenAa = {
                 removeWeb()
                 if (mode == Mode.STATUS && screen == CarScreen.CLOSED) onOpenAa()
@@ -145,22 +144,39 @@ class CarDisplay(
         val page = web ?: return
         web = null
         typing = false
-        (page.parent as? ViewGroup)?.removeView(page)
+        takeOff(page)
         page.close()
         sizeWeb()
     }
 
     private fun placeWeb(on: Presentation) {
         web?.let {
-            (it.parent as? ViewGroup)?.removeView(it)
-            on.findViewById<FrameLayout>(android.R.id.content).addView(it, webLayout())
+            takeOff(it)
+            val content = on.findViewById<FrameLayout>(android.R.id.content)
+            content.addView(it, webLayout())
+            content.addView(it.grip, gripLayout(it))
         }
         makeRoom(on)
     }
 
     private fun sizeWeb() {
-        web?.let { page -> if (page.parent != null) page.layoutParams = webLayout() }
+        web?.let { page ->
+            page.gripHidden = typing
+            if (page.parent != null) { page.layoutParams = webLayout(); page.grip.layoutParams = gripLayout(page) }
+        }
         presentation?.let(::makeRoom)
+    }
+
+    private fun takeOff(page: WebPanel) {
+        (page.parent as? ViewGroup)?.removeView(page)
+        (page.grip.parent as? ViewGroup)?.removeView(page.grip)
+    }
+
+    /** Across the edge, so a finger that lands a little on the map's side still gets it. Above the page's own buttons on upright screens. */
+    private fun gripLayout(page: WebPanel): FrameLayout.LayoutParams {
+        val across = page.gripAcross
+        return if (upright) FrameLayout.LayoutParams(page.gripAlong, across, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = besideSize - across / 5 }
+        else FrameLayout.LayoutParams(across, page.gripAlong, Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply { rightMargin = besideSize - across / 2 }
     }
 
     private fun webLayout(): FrameLayout.LayoutParams {
@@ -207,7 +223,7 @@ class CarDisplay(
     private fun showCurrent() {
         val display = carDisplay?.display ?: return
         // First, so the page isn't taken down with the old screen.
-        web?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        web?.let(::takeOff)
         presentation?.dismiss()
         presentation = try {
             when {
